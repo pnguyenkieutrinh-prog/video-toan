@@ -101,6 +101,69 @@ function chip(s, cx, cy, fg, bgc, size = 16, sc = 1) {
   ctx.restore(); return w;
 }
 
+/* ---------- công thức toán: \frac{tử}{mẫu} và \sqrt{biểu thức} ---------- */
+function parseM(src) {
+  let i = 0;
+  function seq() {
+    const out = []; let buf = '';
+    const flush = () => { if (buf) { out.push({ k: 't', s: buf }); buf = ''; } };
+    while (i < src.length) {
+      if (src[i] === '}') break;
+      if (src.startsWith('\\frac', i)) { flush(); i += 5; const a = grp(), b = grp(); out.push({ k: 'f', a, b }); continue; }
+      if (src.startsWith('\\sqrt', i)) { flush(); i += 5; out.push({ k: 'r', a: grp() }); continue; }
+      buf += src[i++];
+    }
+    flush(); return out;
+  }
+  function grp() { if (src[i] === '{') { i++; const r = seq(); i++; return r; } return []; }
+  return seq();
+}
+function mLay(nodes, sz, wt) {                       // đo: w, up/dn = nửa trên/dưới trục giữa dòng
+  let w = 0, up = sz * .5, dn = sz * .5; const items = [];
+  for (const n of nodes) {
+    let it;
+    if (n.k === 't') { it = { n, w: fit(n.s, sz, wt, INF).w, up: sz * .5, dn: sz * .5 }; }
+    else if (n.k === 'f') {
+      const s2 = sz * .86, A = mLay(n.a, s2, wt), B = mLay(n.b, s2, wt), g = sz * .16;
+      it = { n, A, B, g, w: Math.max(A.w, B.w) + sz * .3, up: g + A.up + A.dn, dn: g + B.up + B.dn };
+    } else {
+      const A = mLay(n.a, sz, wt), rw = sz * .6;
+      it = { n, A, rw, w: rw + A.w + sz * .12, up: A.up + sz * .14, dn: A.dn };
+    }
+    it.x = w; w += it.w; up = Math.max(up, it.up); dn = Math.max(dn, it.dn); items.push(it);
+  }
+  return { items, w, up, dn, sz, wt };
+}
+function mDraw(Ly, x, y, color) {
+  const { sz, wt } = Ly;
+  for (const it of Ly.items) {
+    const ix = x + it.x, n = it.n;
+    if (n.k === 't') text(n.s, ix, y, sz, color, 'left', wt, INF);
+    else if (n.k === 'f') {
+      mDraw(it.A, ix + (it.w - it.A.w) / 2, y - it.g - it.A.dn, color);
+      mDraw(it.B, ix + (it.w - it.B.w) / 2, y + it.g + it.B.up, color);
+      ctx.fillStyle = color; ctx.fillRect(ix + sz * .08, y - Math.max(1.5, sz * .04), it.w - sz * .16, Math.max(3, sz * .08));
+    } else {
+      const top = y - it.A.up - sz * .07, bx = ix + it.rw, bot = y + it.A.dn * .85;
+      ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = Math.max(2, sz * .075); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(ix, y + sz * .06); ctx.lineTo(ix + sz * .13, y); ctx.lineTo(ix + sz * .3, bot);
+      ctx.lineTo(bx - sz * .02, top); ctx.lineTo(bx + it.A.w + sz * .1, top); ctx.stroke(); ctx.restore();
+      mDraw(it.A, bx, y, color);
+    }
+  }
+}
+function mathRow(src, size, wt, maxW) {              // bố cục 1 dòng, tự co nếu quá rộng
+  const nodes = parseM(src); let Ly = mLay(nodes, size, wt);
+  if (Ly.w > maxW) Ly = mLay(nodes, size * maxW / Ly.w, wt);
+  return Ly;
+}
+function mathDrawRow(Ly, cx, cy, color, reveal = 1) {   // cx: tâm ngang, cy: trục giữa dòng
+  const x = cx - Ly.w / 2;
+  if (reveal < 1) { ctx.save(); ctx.beginPath(); ctx.rect(x - 4, cy - Ly.up - 8, (Ly.w + 8) * reveal, Ly.up + Ly.dn + 16); ctx.clip(); }
+  mDraw(Ly, x, cy, color);
+  if (reveal < 1) ctx.restore();
+}
+
 /* ---------- timeline ---------- */
 function build(timing) {
   const V = window.VIDEO; let t = 0;
@@ -236,13 +299,15 @@ const SCENES = {
   problem(s, lt) {
     const rv = s.dur - .7, ts = Math.max(s.audio || 0, rv - 4), ca = back((lt - .05) / .5);
     chip(s.label || 'VÍ DỤ', CX, 175, '#fff', C.blue, 16, ca);
-    const ex = s.expr.split('\n'), m = ex.length, ch = 52 + m * 46 + 40;   // hỗ trợ expr nhiều dòng
+    const ex = s.expr.split('\n'), m = ex.length, GAP = 18;
+    const rows = ex.map(r => mathRow(r, m > 1 ? 32 : 38, 900, CW - 40));
+    const ch = 30 + rows.reduce((a, r) => a + r.up + r.dn + GAP, 0) + 52;   // nhiều dòng + phân số
     ctx.save(); ctx.translate(CX, 198 + ch / 2); ctx.scale(ca, ca); ctx.globalAlpha *= clamp(ca);
     glow('rgba(47,111,237,.25)', 14);
     box(-CW / 2, -ch / 2, CW, ch, C.card, C.border, 2, 18); noglow();
-    let left = Math.floor(clamp((lt - .35) / 1) * s.expr.replace(/\n/g, '').length);
-    ex.forEach((ln, k) => {
-      typed(ln, left, 0, -ch / 2 + 40 + k * 46, m > 1 ? 32 : 38, C.text, 900, CW - 40, 'center'); left -= ln.length;
+    const prog = clamp((lt - .35) / 1.1) * rows.length; let cy0 = -ch / 2 + 30;
+    rows.forEach((r, k) => {
+      mathDrawRow(r, 0, cy0 + GAP / 2 + r.up, C.text, clamp(prog - k)); cy0 += r.up + r.dn + GAP;
     });
     ctx.globalAlpha *= ease((lt - 1.3) / .4);
     text(s.question, 0, ch / 2 - 34, 22, C.muted, 'center', 600, CW - 40);
@@ -261,7 +326,8 @@ const SCENES = {
       box(-bw / 2, -bh / 2, bw, bh, !rev ? '#FFFFFF' : ok ? '#E7F8F0' : '#EEF2FA',
           !rev ? C.border : ok ? C.green : C.red, rev ? 3 : 2, 16); noglow();
       ctx.globalAlpha *= rev && !ok ? .6 : 1;
-      const w = text(o, 0, -4, 30, !rev ? C.text : ok ? C.green : C.muted, 'center', 900, bw - 24);
+      const rr = mathRow(o, 30, 900, bw - 24), w = rr.w;
+      mathDrawRow(rr, 0, -4, !rev ? C.text : ok ? C.green : C.muted);
       if (rev && !ok) { ctx.strokeStyle = C.red; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-w / 2, -4); ctx.lineTo(w / 2, -4); ctx.stroke(); }
       if (rev) {
         ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -297,7 +363,7 @@ const SCENES = {
       if (on && hit) glow(col, 14);
       box(L, y, CW, rh, on && hit ? '#EAF1FF' : C.card, on && hit ? col : C.border, on && hit ? 3 : 1.5, 14); noglow();
       if (on && hit) box(L, y, CW, rh, rgba(col, .12), null, 0, 14);
-      text(it, L + 20, cy, 24, col, 'left', hit && on ? 900 : 600, CW - 110);
+      const rr = mathRow(it, 24, hit && on ? 900 : 600, CW - 110); mathDrawRow(rr, L + 20 + rr.w / 2, cy, col);
       const lab = i === s.pick ? s.pickLabel : s.otherLabel;
       if (on && hit && lab) chip(lab, L + CW - 40, cy, '#fff', col, 18, back((lt - hlT - .1) / .35));
       ctx.restore();
@@ -339,21 +405,25 @@ const SCENES = {
   },
 
   steps(s, lt) {
-    const n = s.lines.length, lh = 62, py = 180, ph = n * lh + 28, pa = back((lt - .05) / .45);
+    const n = s.lines.length, py = 180, pa = back((lt - .05) / .45);
+    const rows = s.lines.map(l => mathRow(l, 25, 800, CW - 90));
+    const lhs = rows.map(r => Math.max(62, r.up + r.dn + 22)), ph = lhs.reduce((a, b) => a + b, 0) + 28;
+    const cum = []; lhs.reduce((a, b, i) => (cum[i] = a, a + b), 0);
     ctx.save(); ctx.translate(CX, py + ph / 2); ctx.scale(pa, pa); ctx.translate(-CX, -(py + ph / 2)); ctx.globalAlpha *= clamp(pa);
     box(L, py, CW, ph, C.card, C.border, 1.5, 18); ctx.restore();
     const span = Math.max(1, s.dur * .55), ap = i => .5 + i * span / n;
     let cur = -1; s.lines.forEach((_, i) => { if (lt >= ap(i)) cur = i; });
     s.lines.forEach((ln, i) => {
       if (lt < ap(i)) return;
-      const y = py + 14 + i * lh + lh / 2, isCur = i === cur, col = isCur ? C.blue : C.green;
+      const lh = lhs[i], y = py + 14 + cum[i] + lh / 2, isCur = i === cur, col = isCur ? C.blue : C.green, isM = ln.includes('\\');
       const nch = Math.floor((lt - ap(i)) * 34), slide = ease((lt - ap(i)) / .3);
       ctx.save(); ctx.translate((1 - slide) * 40, 0); ctx.globalAlpha *= clamp(slide) * (isCur ? 1 : .8);
       if (isCur) box(L + 8, y - lh / 2 + 4, CW - 16, lh - 8, rgba(C.blue, .10), null, 0, 12);
       ctx.beginPath(); ctx.arc(L + 34, y, 15, 0, 7); ctx.fillStyle = col; ctx.fill();
       text(String(i + 1), L + 34, y + 1, 17, '#fff', 'center', 900);
-      typed(ln, nch, L + 62, y, 25, C.text, 800, CW - 90);
-      if (isCur && nch < ln.length && Math.sin(lt * 14) > 0) box(L + CW - 24, y - 12, 4, 24, C.blue, null, 0, 2);
+      if (isM) mathDrawRow(rows[i], L + 62 + rows[i].w / 2, y, C.text, clamp((lt - ap(i)) / .7));
+      else typed(ln, nch, L + 62, y, 25, C.text, 800, CW - 90);
+      if (isCur && !isM && nch < ln.length && Math.sin(lt * 14) > 0) box(L + CW - 24, y - 12, 4, 24, C.blue, null, 0, 2);
       ctx.restore();
     });
     if (s.plot) { const qy = py + ph + 22; plotGraph(s.plot, lt, L, qy, CW, Math.min(300, 790 - qy), .8); }
