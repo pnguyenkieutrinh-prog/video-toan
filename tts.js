@@ -4,8 +4,14 @@ const { spawnSync } = require('child_process');
 const crypto = require('crypto'), fs = require('fs'), path = require('path');
 const { loadVideo, collect } = require('./lib');
 
-const VOICE = process.env.TTS_VOICE || 'vi-VN-HoaiMyNeural';   // giọng nam: vi-VN-NamMinhNeural
-const RATE_ENV = process.env.TTS_RATE;                        // ghi đè nếu cần; mặc định: short +8%, long -3%
+// ====== CẤU HÌNH GIỌNG ĐỌC ======
+// Giọng nam: vi-VN-NamMinhNeural  (mặc định, nghe uy tín cho video Toán)
+// Giọng nữ:  vi-VN-HoaiMyNeural   (nhẹ nhàng, phù hợp video giải thích chậm)
+const DEFAULT_VOICE = 'vi-VN-NamMinhNeural';
+const VOICE = process.env.TTS_VOICE || DEFAULT_VOICE;
+const RATE_ENV = process.env.TTS_RATE;    // ghi đè nếu cần; mặc định: short +8%, long -3%
+// ================================
+
 const AUDIO = 'cache/audio', TIMING = 'cache/timing';
 fs.mkdirSync(AUDIO, { recursive: true }); fs.mkdirSync(TIMING, { recursive: true });
 
@@ -27,6 +33,7 @@ function synth(text, out, RATE) {
   throw new Error('edge-tts thất bại: ' + text.slice(0, 40));
 }
 
+console.log(`🎙️  Giọng đọc: ${VOICE}`);
 for (const f of collect(process.argv.slice(2))) {
   const name = path.basename(f, '.js'), V = loadVideo(f), timing = [];
   const RATE = RATE_ENV || (V.meta && V.meta.format === 'long' ? '-3%' : '+8%');
