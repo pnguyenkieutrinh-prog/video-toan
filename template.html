@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Video template</title>
 <style>
-  html, body { margin: 0; height: 100%; background: #000; }
+  html, body { margin: 0; height: 100%; background: #DCE6F8; }
   body { display: flex; justify-content: center; align-items: center; }
   canvas { height: 100vh; aspect-ratio: 9 / 16; max-width: 100vw; }
 </style>
@@ -14,7 +14,7 @@
 <canvas id="canvas" width="1080" height="1920"></canvas>
 <script>
 /* ==========================================================================
-   ENGINE VIDEO TOÁN 9:16. render(t) là hàm THUẦN của thời gian t (giây),
+   ENGINE VIDEO TOÁN 9:16 (BẢN NỀN SÁNG). render(t) là hàm THUẦN của thời gian t (giây),
    nên export.js có thể chụp từng frame một cách chính xác.
    Thời lượng mỗi cảnh = độ dài audio TTS + PAD[type].
    ========================================================================== */
@@ -22,8 +22,8 @@ const W = 540, H = 960, SCALE = 2, INF = 1e9;
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
 const FONT = '"Be Vietnam Pro", Inter, Roboto, "Segoe UI", Arial, "DejaVu Sans", sans-serif';
-const C = { bg:'#0B1230', card:'#1F2C54', text:'#FFFFFF', muted:'#B4C2DE', border:'#3F5189',
-            blue:'#4D9BFF', green:'#34D399', yellow:'#FFD54A', red:'#FF5C63', purple:'#B784FF' };
+const C = { bg:'#F4F8FF', card:'#FFFFFF', text:'#1B2A4E', muted:'#5B6B8C', border:'#C9D6F2',
+            blue:'#2F6FED', green:'#059669', yellow:'#D97706', red:'#EF4444', purple:'#8B5CF6' };
 const ACC = { hook:C.red, chapter:C.yellow, problem:C.blue, rule:C.yellow, trap:C.red, steps:C.blue, outro:C.green };
 const L = 30, CW = 480, CX = 270;
 
@@ -113,18 +113,18 @@ function build(timing) {
 }
 window.__applyTiming = tm => build(tm);
 
-/* ---------- nền động ---------- */
+/* ---------- nền động (sáng) ---------- */
 function drawBg(t, acc) {
   const g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, '#12235E'); g.addColorStop(1, '#22397F');
+  g.addColorStop(0, '#F4F8FF'); g.addColorStop(1, '#DDE9FF');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   [[.2, .25, 280, acc], [.85, .72, 320, C.purple]].forEach(([fx, fy, r, col], i) => {
     const x = W * fx + Math.sin(t * .6 + i * 2) * 60, y = H * fy + Math.cos(t * .5 + i) * 80;
     const rg = ctx.createRadialGradient(x, y, 0, x, y, r);
-    rg.addColorStop(0, rgba(col, .38)); rg.addColorStop(1, rgba(col, 0));
+    rg.addColorStop(0, rgba(col, .20)); rg.addColorStop(1, rgba(col, 0));
     ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
   });
-  ctx.strokeStyle = 'rgba(180,200,240,.10)'; ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(47,111,237,.09)'; ctx.lineWidth = 1;     // lưới vở ô ly
   const o = (t * 14) % 40;
   for (let x = -o; x < W; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
   for (let y = -o; y < H; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
@@ -133,7 +133,7 @@ function drawBg(t, acc) {
     const sp = 14 + rnd(i) * 26;
     const y = H + 40 - ((t * sp + rnd(i + 9) * H) % (H + 80)), x = rnd(i + 3) * W + Math.sin(t + i) * 12;
     ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(t * .7 + i) * .4);
-    ctx.globalAlpha = .10 + .07 * rnd(i + 5); ctx.fillStyle = '#fff';
+    ctx.globalAlpha = .08 + .06 * rnd(i + 5); ctx.fillStyle = C.blue;
     ctx.font = `700 ${28 + rnd(i + 1) * 30}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(sy[i % sy.length], 0, 0); ctx.restore();
   }
@@ -141,16 +141,16 @@ function drawBg(t, acc) {
 
 /* ---------- khung đầu: thanh tiến độ theo cảnh + tag ---------- */
 function drawHeader(s, lt, i, acc) {
-  const V = window.VIDEO;
+  const V = window.VIDEO, TRACK = 'rgba(27,42,78,.14)';
   if (V.scenes.length > 8) {                         // video dài: 1 thanh liền + vạch đầu chương
-    box(L, 14, CW, 5, 'rgba(255,255,255,.22)', null, 0, 3);
+    box(L, 14, CW, 5, TRACK, null, 0, 3);
     box(L, 14, Math.max(6, CW * (s.t0 + lt) / V.duration), 5, acc, null, 0, 3);
-    V.scenes.forEach(sc => { if (sc.type === 'chapter' && sc.t0 > 0) box(L + CW * sc.t0 / V.duration - 1, 12, 2, 9, '#fff', null, 0, 1); });
+    V.scenes.forEach(sc => { if (sc.type === 'chapter' && sc.t0 > 0) box(L + CW * sc.t0 / V.duration - 1, 12, 2, 9, C.text, null, 0, 1); });
   } else {
     const gap = 4, tot = CW - gap * (V.scenes.length - 1); let x = L;
     V.scenes.forEach((sc, k) => {
       const w = tot * sc.dur / V.duration;
-      box(x, 14, w, 5, 'rgba(255,255,255,.22)', null, 0, 3);
+      box(x, 14, w, 5, TRACK, null, 0, 3);
       const f = k < i ? 1 : k === i ? clamp(lt / s.dur) : 0;
       if (f > 0) box(x, 14, w * f, 5, acc, null, 0, 3);
       x += w + gap;
@@ -170,15 +170,15 @@ const SCENES = {
     ctx.save(); ctx.translate(CX, 460); ctx.rotate(lt * .15);
     for (let k = 0; k < 18; k++) {
       ctx.rotate(Math.PI * 2 / 18); ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 760, -.09, .09); ctx.closePath();
-      ctx.fillStyle = rgba(C.red, k % 2 ? 0 : .17); ctx.fill();
+      ctx.fillStyle = rgba(C.red, k % 2 ? 0 : .11); ctx.fill();
     }
     ctx.restore();
 
     const ps = back(lt / .4);
     ctx.save(); ctx.translate(CX, 215 + Math.sin(lt * 8) * 5); ctx.scale(ps, ps);
-    glow(C.yellow, 20); ctx.beginPath(); ctx.moveTo(0, -42); ctx.lineTo(48, 36); ctx.lineTo(-48, 36); ctx.closePath();
-    ctx.fillStyle = C.yellow; ctx.fill(); noglow();
-    text('!', 0, 14, 54, C.bg, 'center', 900); ctx.restore();
+    glow(C.yellow, 16); ctx.beginPath(); ctx.moveTo(0, -42); ctx.lineTo(48, 36); ctx.lineTo(-48, 36); ctx.closePath();
+    ctx.fillStyle = '#F59E0B'; ctx.fill(); noglow();
+    text('!', 0, 14, 54, '#fff', 'center', 900); ctx.restore();
 
     const lines = s.text.split('\n'), hl = new Set((s.hl || '').split(/\s+/).filter(Boolean).map(norm));
     ctx.font = `900 70px ${FONT}`;
@@ -195,13 +195,13 @@ const SCENES = {
         if (a >= 0) {
           const sc = 1 + 1.8 * (1 - ease(a / .22)), jx = Math.exp(-a * 10) * 9 * Math.sin(a * 70);
           ctx.save(); ctx.translate(x + wd[wi] / 2 + jx, y); ctx.scale(sc, sc);
-          if (isH) { const pu = 1 + .05 * Math.sin(lt * 10); ctx.scale(pu, pu); glow(C.red, 26); }
+          if (isH) { const pu = 1 + .05 * Math.sin(lt * 10); ctx.scale(pu, pu); }
           ctx.globalAlpha *= clamp(a / .05 + .25);
           ctx.font = `900 ${fs}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.lineJoin = 'round'; ctx.lineWidth = 9; ctx.strokeStyle = '#000'; ctx.strokeText(w, 0, 0);
-          ctx.fillStyle = isH ? C.yellow : C.text; ctx.fillText(w, 0, 0); noglow();
+          ctx.lineJoin = 'round'; ctx.lineWidth = 10; ctx.strokeStyle = '#fff'; ctx.strokeText(w, 0, 0);
+          ctx.fillStyle = isH ? C.red : C.text; ctx.fillText(w, 0, 0);
           if (isH) {                                   // gạch chân lượn sóng
-            const p = clamp((a - .2) / .35); ctx.strokeStyle = C.red; ctx.lineWidth = 5; ctx.lineCap = 'round';
+            const p = clamp((a - .2) / .35); ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 6; ctx.lineCap = 'round';
             ctx.beginPath();
             for (let q = 0; q <= 24 * p; q++) {
               const px = -wd[wi] / 2 + wd[wi] * q / 24, py = fs * .56 + Math.sin(q * 1.2 + lt * 14) * 4;
@@ -214,8 +214,8 @@ const SCENES = {
         x += wd[wi] + sp;
       });
     });
-    if (hlT >= 0 && lt >= hlT) {                       // chớp đỏ khi chữ nhấn xuất hiện
-      ctx.fillStyle = rgba(C.red, Math.exp(-(lt - hlT) * 8) * .4); ctx.fillRect(0, 0, W, H);
+    if (hlT >= 0 && lt >= hlT) {                       // chớp đỏ nhạt khi chữ nhấn xuất hiện
+      ctx.fillStyle = rgba(C.red, Math.exp(-(lt - hlT) * 8) * .22); ctx.fillRect(0, 0, W, H);
     }
     if (s.sub) {
       const a = ease((lt - k * .22 - .1) / .4);
@@ -225,7 +225,7 @@ const SCENES = {
 
   chapter(s, lt) {
     const a = back(lt / .5), w = ease((lt - .15) / .5) * (CW - 60);
-    ctx.save(); ctx.translate(CX, 400); ctx.scale(a, a); glow(C.yellow, 30);
+    ctx.save(); ctx.translate(CX, 400); ctx.scale(a, a); glow(C.yellow, 18);
     text(String(s.num).padStart(2, '0'), 0, -40, 150, C.yellow, 'center', 900, CW); noglow(); ctx.restore();
     box(CX - w / 2, 470, w, 6, C.yellow, null, 0, 3);
     ctx.globalAlpha *= ease((lt - .3) / .4);
@@ -238,7 +238,8 @@ const SCENES = {
     chip(s.label || 'VÍ DỤ', CX, 175, '#fff', C.blue, 16, ca);
     const ex = s.expr.split('\n'), m = ex.length, ch = 52 + m * 46 + 40;   // hỗ trợ expr nhiều dòng
     ctx.save(); ctx.translate(CX, 198 + ch / 2); ctx.scale(ca, ca); ctx.globalAlpha *= clamp(ca);
-    box(-CW / 2, -ch / 2, CW, ch, C.card, C.border, 2, 18);
+    glow('rgba(47,111,237,.25)', 14);
+    box(-CW / 2, -ch / 2, CW, ch, C.card, C.border, 2, 18); noglow();
     let left = Math.floor(clamp((lt - .35) / 1) * s.expr.replace(/\n/g, '').length);
     ex.forEach((ln, k) => {
       typed(ln, left, 0, -ch / 2 + 40 + k * 46, m > 1 ? 32 : 38, C.text, 900, CW - 40, 'center'); left -= ln.length;
@@ -256,10 +257,10 @@ const SCENES = {
       let sc = rev ? (ok ? 1 + .06 * back(d / .4) : 1) : 1 + .02 * Math.sin(lt * 5 + i * 3);
       const jx = rev && !ok ? Math.exp(-d * 8) * 7 * Math.sin(d * 60) : 0;
       ctx.translate(cxb + jx, cyb); ctx.scale(sc, sc);
-      if (rev && ok) glow(C.green, 22);
-      box(-bw / 2, -bh / 2, bw, bh, !rev ? '#2B3F75' : ok ? '#143B34' : '#1A2547',
+      if (rev && ok) glow(C.green, 18);
+      box(-bw / 2, -bh / 2, bw, bh, !rev ? '#FFFFFF' : ok ? '#E7F8F0' : '#EEF2FA',
           !rev ? C.border : ok ? C.green : C.red, rev ? 3 : 2, 16); noglow();
-      ctx.globalAlpha *= rev && !ok ? .55 : 1;
+      ctx.globalAlpha *= rev && !ok ? .6 : 1;
       const w = text(o, 0, -4, 30, !rev ? C.text : ok ? C.green : C.muted, 'center', 900, bw - 24);
       if (rev && !ok) { ctx.strokeStyle = C.red; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-w / 2, -4); ctx.lineTo(w / 2, -4); ctx.stroke(); }
       if (rev) {
@@ -273,9 +274,9 @@ const SCENES = {
     if (lt >= ts && lt < rv) {                          // đồng hồ đếm ngược
       const span = rv - ts, rem = rv - lt, pr = rem / span, a = ease((lt - ts) / .2), col = pr > .5 ? C.yellow : C.red;
       ctx.save(); ctx.globalAlpha *= a; ctx.translate(CX, 640); ctx.scale(1 + .06 * Math.sin(lt * 14), 1 + .06 * Math.sin(lt * 14));
-      ctx.lineWidth = 9; ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.beginPath(); ctx.arc(0, 0, 46, 0, 7); ctx.stroke();
-      ctx.strokeStyle = col; ctx.lineCap = 'round'; glow(col, 14); ctx.beginPath();
-      ctx.arc(0, 0, 46, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pr); ctx.stroke(); noglow();
+      ctx.lineWidth = 9; ctx.strokeStyle = 'rgba(27,42,78,.12)'; ctx.beginPath(); ctx.arc(0, 0, 46, 0, 7); ctx.stroke();
+      ctx.strokeStyle = col; ctx.lineCap = 'round'; ctx.beginPath();
+      ctx.arc(0, 0, 46, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pr); ctx.stroke();
       text(String(Math.ceil(pr * Math.max(2, Math.round(span / .75)))), 0, 2, 40, col, 'center', 900); ctx.restore();
     }
   },
@@ -283,19 +284,19 @@ const SCENES = {
   rule(s, lt) {
     const n = s.items.length, rh = 64, gp = 12, y0 = 250, ta = ease((lt - .05) / .4);
     ctx.save(); ctx.translate((1 - ta) * -90, 0); ctx.globalAlpha *= ta;
-    box(L, 170, CW, 56, rgba(C.yellow, .16), C.yellow, 2, 14);
+    box(L, 170, CW, 56, rgba(C.yellow, .14), C.yellow, 2, 14);
     text(s.title, CX, 198, 22, C.yellow, 'center', 900, CW - 30); ctx.restore();
     const span = Math.max(.8, s.dur * .5 - .5), hlT = s.dur * .62, apT = s.dur * .8;
     s.items.forEach((it, i) => {
       const a0 = .5 + i * span / n; if (lt < a0) return;
       const a = back((lt - a0) / .45), y = y0 + i * (rh + gp), hit = i === s.pick || i === s.other, on = lt >= hlT;
       const col = !on || !hit ? C.text : i === s.pick ? C.green : C.blue, cy = y + rh / 2;
-      ctx.save(); ctx.globalAlpha *= clamp(a) * (on && !hit ? .3 : 1); ctx.translate((1 - a) * 120, 0);
+      ctx.save(); ctx.globalAlpha *= clamp(a) * (on && !hit ? .35 : 1); ctx.translate((1 - a) * 120, 0);
       const e = on && hit ? 1 + .035 * back((lt - hlT) / .4) : 1;
       ctx.translate(CX, cy); ctx.scale(e, e); ctx.translate(-CX, -cy);
-      if (on && hit) glow(col, 18);
-      box(L, y, CW, rh, on && hit ? '#14224A' : C.card, on && hit ? col : C.border, on && hit ? 3 : 1.5, 14); noglow();
-      if (on && hit) box(L, y, CW, rh, rgba(col, .22), null, 0, 14);
+      if (on && hit) glow(col, 14);
+      box(L, y, CW, rh, on && hit ? '#EAF1FF' : C.card, on && hit ? col : C.border, on && hit ? 3 : 1.5, 14); noglow();
+      if (on && hit) box(L, y, CW, rh, rgba(col, .12), null, 0, 14);
       text(it, L + 20, cy, 24, col, 'left', hit && on ? 900 : 600, CW - 110);
       const lab = i === s.pick ? s.pickLabel : s.otherLabel;
       if (on && hit && lab) chip(lab, L + CW - 40, cy, '#fff', col, 18, back((lt - hlT - .1) / .35));
@@ -304,15 +305,15 @@ const SCENES = {
     if (lt >= apT) {
       const a = lt - apT, sc = 1 + 1.2 * (1 - ease(a / .25)), ay = y0 + n * (rh + gp) + 18;
       ctx.save(); ctx.translate(CX + Math.exp(-a * 9) * 6 * Math.sin(a * 70), ay + 34); ctx.scale(sc, sc);
-      ctx.globalAlpha *= clamp(a / .06 + .2); glow(C.green, 22);
-      box(-CW / 2, -34, CW, 68, '#143B34', C.green, 3, 16); noglow();
+      ctx.globalAlpha *= clamp(a / .06 + .2); glow(C.green, 16);
+      box(-CW / 2, -34, CW, 68, '#E7F8F0', C.green, 3, 16); noglow();
       text(s.apply, 0, 2, 28, C.green, 'center', 900, CW - 30); ctx.restore();
     }
   },
 
   trap(s, lt) {
     const pu = .5 + .5 * Math.sin(lt * 10), vg = ctx.createRadialGradient(CX, H / 2, 260, CX, H / 2, 640);
-    vg.addColorStop(0, rgba(C.red, 0)); vg.addColorStop(1, rgba(C.red, .2 + .2 * pu));
+    vg.addColorStop(0, rgba(C.red, 0)); vg.addColorStop(1, rgba(C.red, .10 + .10 * pu));
     ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
     const a = lt - .1, sc = 1 + 2 * (1 - ease(a / .3)), jx = Math.exp(-a * 9) * 8 * Math.sin(a * 80);
     if (a > 0) {
@@ -320,18 +321,18 @@ const SCENES = {
       const st = s.stamp || 'BẪY!'; ctx.font = `900 96px ${FONT}`;
       const fs = Math.min(96, 380 / ctx.measureText(st).width * 96); ctx.font = `900 ${fs}px ${FONT}`;
       const w = ctx.measureText(st).width + 50, hh = fs * 1.3;
-      glow(C.red, 24); box(-w / 2, -hh / 2, w, hh, 'rgba(14,16,40,.92)', C.red, 7, 14); noglow();
+      glow(C.red, 16); box(-w / 2, -hh / 2, w, hh, '#FFFFFF', C.red, 7, 14); noglow();
       text(st, 0, 4, fs, C.red, 'center', 900, INF); ctx.restore();
     }
     const n = s.lines.length, ph = 40 + n * 60, py = 400, ca = back((lt - .6) / .45);
     if (lt < .6) return;
     ctx.save(); ctx.translate(CX, py + ph / 2); ctx.scale(ca, ca); ctx.translate(-CX, -(py + ph / 2)); ctx.globalAlpha *= clamp(ca);
-    box(L, py, CW, ph, rgba(C.red, .12), C.red, 2.5, 18);
+    box(L, py, CW, ph, '#FFF1F1', C.red, 2.5, 18);
     s.lines.forEach((ln, i) => {
       const la = lt - (.9 + i * .7); if (la < 0) return;
       const y = py + 20 + i * 60 + 30, col = i ? C.red : C.text;
       ctx.save(); ctx.globalAlpha *= clamp(la / .15);
-      if (i && Math.sin(lt * 31) > .7) text(ln, CX + 3, y, 26, rgba(C.blue, .8), 'center', 900, CW - 30);   // glitch
+      if (i && Math.sin(lt * 31) > .7) text(ln, CX + 3, y, 26, rgba(C.blue, .6), 'center', 900, CW - 30);   // glitch
       text(ln, CX, y, 26, col, 'center', 900, CW - 30); ctx.restore();
     });
     ctx.restore();
@@ -347,12 +348,11 @@ const SCENES = {
       if (lt < ap(i)) return;
       const y = py + 14 + i * lh + lh / 2, isCur = i === cur, col = isCur ? C.blue : C.green;
       const nch = Math.floor((lt - ap(i)) * 34), slide = ease((lt - ap(i)) / .3);
-      ctx.save(); ctx.translate((1 - slide) * 40, 0); ctx.globalAlpha *= clamp(slide) * (isCur ? 1 : .78);
-      if (isCur) box(L + 8, y - lh / 2 + 4, CW - 16, lh - 8, rgba(C.blue, .13), null, 0, 12);
+      ctx.save(); ctx.translate((1 - slide) * 40, 0); ctx.globalAlpha *= clamp(slide) * (isCur ? 1 : .8);
+      if (isCur) box(L + 8, y - lh / 2 + 4, CW - 16, lh - 8, rgba(C.blue, .10), null, 0, 12);
       ctx.beginPath(); ctx.arc(L + 34, y, 15, 0, 7); ctx.fillStyle = col; ctx.fill();
       text(String(i + 1), L + 34, y + 1, 17, '#fff', 'center', 900);
-      if (isCur) glow(C.blue, 10);
-      typed(ln, nch, L + 62, y, 25, C.text, 800, CW - 90); noglow();
+      typed(ln, nch, L + 62, y, 25, C.text, 800, CW - 90);
       if (isCur && nch < ln.length && Math.sin(lt * 14) > 0) box(L + CW - 24, y - 12, 4, 24, C.blue, null, 0, 2);
       ctx.restore();
     });
@@ -364,27 +364,27 @@ const SCENES = {
     if (a > 0) {
       const sc = 1 + 1.5 * (1 - ease(a / .3)), jx = Math.exp(-a * 9) * 8 * Math.sin(a * 70);
       ctx.save(); ctx.translate(CX + jx, ay + oh / 2); ctx.scale(sc, sc); ctx.globalAlpha *= clamp(a / .08 + .2);
-      glow(C.green, 26); box(-CW / 2, -oh / 2, CW, oh, '#143B34', C.green, 4, 22); noglow();
+      glow(C.green, 18); box(-CW / 2, -oh / 2, CW, oh, '#E7F8F0', C.green, 4, 22); noglow();
       text(s.answerLabel || 'KẾT QUẢ', 0, -oh / 2 + 28, 18, C.muted, 'center', 800);
       al.forEach((ln, k) => text(ln, 0, -oh / 2 + 62 + k * 44 + (al.length > 1 ? 0 : 20), al.length > 1 ? 30 : 44, C.green, 'center', 900, CW - 36));
       ctx.restore();
       for (let k = 0; k < 70; k++) {                    // pháo giấy
         const ang = -Math.PI / 2 + (rnd(k) - .5) * 2.8, v = 160 + rnd(k + 50) * 340;
-        const x = CX + Math.cos(ang) * v * a, y = ay + 70 + Math.sin(ang) * v * a + 430 * a * a, al = clamp(1.8 - a);
-        if (al <= 0) continue;
-        ctx.save(); ctx.translate(x, y); ctx.rotate(a * (3 + rnd(k + 7) * 8)); ctx.globalAlpha *= al;
-        ctx.fillStyle = [C.green, C.yellow, C.blue, C.red, C.purple, '#fff'][k % 6]; ctx.fillRect(-4, -2.5, 8, 5); ctx.restore();
+        const x = CX + Math.cos(ang) * v * a, y = ay + 70 + Math.sin(ang) * v * a + 430 * a * a, al2 = clamp(1.8 - a);
+        if (al2 <= 0) continue;
+        ctx.save(); ctx.translate(x, y); ctx.rotate(a * (3 + rnd(k + 7) * 8)); ctx.globalAlpha *= al2;
+        ctx.fillStyle = [C.green, '#F59E0B', C.blue, C.red, C.purple, '#EC4899'][k % 6]; ctx.fillRect(-4, -2.5, 8, 5); ctx.restore();
       }
     }
     const ca = back((lt - 1) / .5), cy = Math.max(470, ay + oh + 70);
     if (lt >= 1) {
       const pulse = 1 + Math.sin(lt * 6) * .03;
       ctx.save(); ctx.translate(CX, cy); ctx.scale(ca * pulse, ca * pulse); ctx.globalAlpha *= clamp(ca);
-      glow(C.yellow, 20); box(-CW / 2 + 20, -34, CW - 40, 68, C.yellow, null, 0, 34); noglow();
+      glow(C.blue, 16); box(-CW / 2 + 20, -34, CW - 40, 68, C.blue, null, 0, 34); noglow();
       const bob = Math.sin(lt * 7) * 3;                 // biểu tượng lưu
-      ctx.fillStyle = C.bg; ctx.beginPath(); ctx.moveTo(-182, -14 + bob); ctx.lineTo(-166, -14 + bob); ctx.lineTo(-166, 14 + bob);
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(-182, -14 + bob); ctx.lineTo(-166, -14 + bob); ctx.lineTo(-166, 14 + bob);
       ctx.lineTo(-174, 7 + bob); ctx.lineTo(-182, 14 + bob); ctx.closePath(); ctx.fill();
-      text(s.cta, 14, 2, 24, C.bg, 'center', 900, CW - 120); ctx.restore();
+      text(s.cta, 14, 2, 24, '#fff', 'center', 900, CW - 120); ctx.restore();
     }
     if (s.follow && lt > 1.6) { ctx.globalAlpha *= ease((lt - 1.6) / .4); text(s.follow, CX, cy + 90, 22, C.muted, 'center', 700); }
   }
@@ -397,9 +397,9 @@ function plotGraph(pl, lt, x, y, w, h, t0) {
   const X = v => x + (v - xa) / (xb - xa) * w, Y = v => y + h - (v - ya) / (yb - ya) * h;
   const a = back((lt - t0 + .2) / .5);
   ctx.save(); ctx.translate(CX, y + h / 2); ctx.scale(a, a); ctx.translate(-CX, -(y + h / 2)); ctx.globalAlpha *= clamp(a);
-  box(x, y, w, h, 'rgba(24,38,78,.94)', C.border, 1.5, 18);
+  box(x, y, w, h, '#FFFFFF', C.border, 1.5, 18);
   ctx.beginPath(); ctx.roundRect(x, y, w, h, 18); ctx.clip();
-  ctx.strokeStyle = 'rgba(148,163,184,.55)'; ctx.lineWidth = 1.5;
+  ctx.strokeStyle = 'rgba(71,85,105,.55)'; ctx.lineWidth = 1.5;
   if (ya < 0 && yb > 0) { ctx.beginPath(); ctx.moveTo(x, Y(0)); ctx.lineTo(x + w, Y(0)); ctx.stroke(); }
   if (xa < 0 && xb > 0) { ctx.beginPath(); ctx.moveTo(X(0), y); ctx.lineTo(X(0), y + h); ctx.stroke(); }
   const N = 160, pr = clamp((lt - t0) / 1.4), py = v => clamp(Y(v), y - 60, y + h + 60);
@@ -408,14 +408,14 @@ function plotGraph(pl, lt, x, y, w, h, t0) {
     if (ap > 0) {
       const e = pl.from + (pl.to - pl.from) * ap; ctx.beginPath(); ctx.moveTo(X(pl.from), Y(0));
       for (let i = 0; i <= 60; i++) { const v = pl.from + (e - pl.from) * i / 60; ctx.lineTo(X(v), py(pl._f(v))); }
-      ctx.lineTo(X(e), Y(0)); ctx.closePath(); ctx.fillStyle = rgba(C.green, .32); ctx.fill();
+      ctx.lineTo(X(e), Y(0)); ctx.closePath(); ctx.fillStyle = rgba(C.green, .28); ctx.fill();
     }
   }
-  ctx.strokeStyle = C.blue; ctx.lineWidth = 4; ctx.lineJoin = 'round'; glow(C.blue, 12); ctx.beginPath();
+  ctx.strokeStyle = C.blue; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.beginPath();
   const m = Math.floor(N * pr); let hx = xa, hy = 0;
   for (let i = 0; i <= m; i++) { hx = xa + (xb - xa) * i / N; hy = py(pl._f(hx)); i ? ctx.lineTo(X(hx), hy) : ctx.moveTo(X(hx), hy); }
-  ctx.stroke(); noglow();
-  if (pr > 0 && pr < 1) { ctx.beginPath(); ctx.arc(X(hx), hy, 7, 0, 7); ctx.fillStyle = C.yellow; glow(C.yellow, 14); ctx.fill(); noglow(); }
+  ctx.stroke();
+  if (pr > 0 && pr < 1) { ctx.beginPath(); ctx.arc(X(hx), hy, 7, 0, 7); ctx.fillStyle = '#F59E0B'; ctx.fill(); }
   ctx.restore();
   if (pl.label && lt > t0 + 2.4) { ctx.globalAlpha *= ease((lt - t0 - 2.4) / .4); text(pl.label, x + w - 16, y + 24, 20, C.green, 'right', 900, w - 40); }
   ctx.restore();
@@ -436,9 +436,9 @@ function render(t) {
   ctx.translate(sh * Math.sin(lt * 80), sh * Math.cos(lt * 95));
   (SCENES[s.type] || SCENES.steps)(s, lt);
   ctx.restore();
-  if (i > 0 && lt < .18) { ctx.fillStyle = `rgba(255,255,255,${.2 * (1 - lt / .18)})`; ctx.fillRect(0, 0, W, H); }
+  if (i > 0 && lt < .18) { ctx.fillStyle = `rgba(47,111,237,${.14 * (1 - lt / .18)})`; ctx.fillRect(0, 0, W, H); }
   const vg = ctx.createRadialGradient(CX, H / 2, 330, CX, H / 2, 700);
-  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.22)');
+  vg.addColorStop(0, 'rgba(27,42,78,0)'); vg.addColorStop(1, 'rgba(27,42,78,.10)');
   ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
 }
 
@@ -446,7 +446,7 @@ function render(t) {
 const q = new URLSearchParams(location.search);
 const sc = document.createElement('script');
 sc.src = q.get('v') || 'videos/001.js';
-sc.onerror = () => { document.body.style.color = '#fff'; document.body.textContent = 'Không tìm thấy ' + sc.src; };
+sc.onerror = () => { document.body.style.color = '#1B2A4E'; document.body.textContent = 'Không tìm thấy ' + sc.src; };
 sc.onload = () => {
   document.title = VIDEO.title;
   build(null);                                   // ước lượng theo độ dài chữ; export.js sẽ nạp timing thật
