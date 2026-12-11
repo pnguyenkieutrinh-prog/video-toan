@@ -9,14 +9,14 @@ window.VIDEO = {
       tts: 'Rút gọn căn thức mà em nào cũng sai ở bước trừ phân thức!' },
 
     { type: 'problem', id: 'problem', label: 'ĐỀ THI VÀO 10',
-      expr: 'P = (√x + 1)/(√x − 1)\n− (√x − 1)/(√x + 1)',
+      expr: 'P = \\frac{\\sqrt{x} + 1}{\\sqrt{x} − 1} − \\frac{\\sqrt{x} − 1}{\\sqrt{x} + 1}',
       question: 'Rút gọn P, kết quả là?',
-      options: ['4√x / (x − 1)', '4 / (x − 1)'], correct: 0,
+      options: ['\\frac{4\\sqrt{x}}{x − 1}', '\\frac{4}{x − 1}'], correct: 0,
       pad: 3,
       tts: 'Cho pê bằng căn ích cộng một chia căn ích trừ một, trừ đi căn ích trừ một chia căn ích cộng một. Rút gọn pê. Nghĩ nhanh nào!' },
 
     { type: 'rule', id: 'rule', title: 'ĐẶT a = √x CHO GỌN',
-      items: ['Điều kiện: x ≥ 0, x ≠ 1', 'Suy ra: a ≥ 0, a ≠ 1', 'P = (a+1)/(a−1) − (a−1)/(a+1)'],
+      items: ['Điều kiện: x ≥ 0, x ≠ 1', 'Suy ra: a ≥ 0, a ≠ 1', 'P = \\frac{a+1}{a−1} − \\frac{a−1}{a+1}'],
       pick: 2, other: 0, pickLabel: 'Thay a', otherLabel: 'Điều kiện',
       apply: '⇒ Quy đồng mẫu (a−1)(a+1)',
       tts: 'Đặt a bằng căn ích cho đỡ rối mắt. Nhớ điều kiện, ích lớn hơn hoặc bằng không, ích khác một, suy ra a lớn hơn hoặc bằng không, a khác một. Thay vào, pê bằng a cộng một chia a trừ một, trừ đi a trừ một chia a cộng một.' },
@@ -24,8 +24,8 @@ window.VIDEO = {
     { type: 'steps', id: 'steps',
       lines: ['Mẫu chung: (a−1)(a+1) = a² − 1',
               'Tử: (a+1)² − (a−1)² = 4a',
-              'Rút gọn: P = 4a / (a² − 1)',
-              'Thay a = √x: P = 4√x / (x − 1)'],
+              'Rút gọn: P = \\frac{4a}{a² − 1}',
+              'Thay a = √x: P = \\frac{4\\sqrt{x}}{x − 1}'],
       tts: 'Mẫu chung là a trừ một nhân a cộng một, bằng a bình phương trừ một. Tử là a cộng một bình phương, trừ a trừ một bình phương, bằng bốn a. Rút gọn được pê bằng bốn a chia a bình phương trừ một. Thay lại a bằng căn ích, vậy pê bằng bốn căn ích chia ích trừ một.' },
 
     { type: 'trap', id: 'trap', stamp: 'LỖI SỐ 1',
