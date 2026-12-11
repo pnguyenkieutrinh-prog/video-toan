@@ -1,1 +1,83 @@
+name: Render Videos 1080p
 
+on:
+  push:
+    branches: [ "main" ]
+    paths: 
+      - 'videos/**'
+      - '*.js'
+      - '*.html'
+      - '.github/workflows/**'
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'File cần render (vd: videos/005.js). Để trống = tự động chọn file mới nhất'
+        required: false
+
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+
+    steps:
+    - name: Lấy code từ repo
+      uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: Cài đặt Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+
+    - name: Cài đặt Python (cho edge-tts)
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+
+    - name: Cài FFmpeg, Font chữ Toán học và edge-tts
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y ffmpeg fonts-roboto fonts-dejavu-core fonts-noto-core fonts-stix
+        fc-cache -f
+        pip install edge-tts
+
+    - name: Cài đặt thư viện Node (Puppeteer)
+      run: npm install --no-audit --no-fund
+
+    - name: Cache Chrome của Puppeteer
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/puppeteer
+        key: puppeteer-${{ hashFiles('package*.json') }}
+
+    - name: Chọn video cần render
+      id: pick
+      env:
+        TARGET: ${{ inputs.target }}
+        BEFORE: ${{ github.event.before }}
+      run: |
+        T="$TARGET"
+        if [ -z "$T" ] && [ "${{ github.event_name }}" = "push" ] && git cat-file -e "$BEFORE" 2>/dev/null; then
+          T=$(git diff --name-only --diff-filter=AM "$BEFORE" "$GITHUB_SHA" -- 'videos/*.js' | tr '\n' ' ')
+        fi
+        [ -z "$(echo $T)" ] && T=$(ls videos/*.js | sort | tail -1)
+        echo "Render: $T"
+        echo "files=$T" >> "$GITHUB_OUTPUT"
+
+    - name: Chạy Validate (Kiểm tra code)
+      run: node validate.js ${{ steps.pick.outputs.files }}
+
+    - name: Chạy TTS (Tạo giọng đọc)
+      run: node tts.js ${{ steps.pick.outputs.files }}
+
+    - name: Chạy Export (Render video)
+      run: node export.js ${{ steps.pick.outputs.files }}
+
+    - name: Lưu video xuất ra (Artifacts)
+      uses: actions/upload-artifact@v4
+      with:
+        name: video-1080p
+        path: out/*.mp4
+        if-no-files-found: error
+        retention-days: 14
