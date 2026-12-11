@@ -4,10 +4,11 @@ const { loadVideo, collect } = require('./lib');
 
 const TYPES = {
   hook: ['text'], problem: ['expr', 'question', 'options', 'correct'], rule: ['title', 'items', 'apply'],
-  trap: ['lines'], steps: ['lines'], outro: ['answer', 'cta'], chapter: ['num', 'title']
+  trap: ['lines'], steps: ['lines'], outro: ['answer', 'cta'], chapter: ['num', 'title'],
+  compare: ['left', 'right'], recap: ['items']
 };
-const PAD = { hook: .25, chapter: .3, problem: 2.2, rule: .6, trap: .5, steps: .8, outro: 1.6 };
-const PAD_LONG = { hook: .5, chapter: .5, problem: 3.2, rule: 1, trap: .8, steps: 1.4, outro: 2 };
+const PAD = { hook: .25, chapter: .3, problem: 2.2, rule: .6, trap: .5, steps: .8, outro: 1.6, compare: .8, recap: 1.2 };
+const PAD_LONG = { hook: .5, chapter: .5, problem: 3.2, rule: 1, trap: .8, steps: 1.4, outro: 2, compare: 1.2, recap: 1.6 };
 const BAD_TTS = /[\^²³₀-₉∫√∈≈⇒→−=\/·×÷π∞≤≥≠∑*_{}<>|\\]/;
 
 let bad = 0;
