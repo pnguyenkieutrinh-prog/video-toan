@@ -1,1 +1,56 @@
+// Kiểm tra schema + lời đọc TTS trước khi tốn thời gian render. Thoát mã 1 nếu có lỗi.
+const path = require('path');
+const { loadVideo, collect } = require('./lib');
 
+const TYPES = {
+  hook: ['text'], problem: ['expr', 'question', 'options', 'correct'], rule: ['title', 'items', 'apply'],
+  trap: ['lines'], steps: ['lines'], outro: ['answer', 'cta'], chapter: ['num', 'title']
+};
+const PAD = { hook: .25, chapter: .3, problem: 2.2, rule: .6, trap: .5, steps: .8, outro: 1.6 };
+const PAD_LONG = { hook: .5, chapter: .5, problem: 3.2, rule: 1, trap: .8, steps: 1.4, outro: 2 };
+const BAD_TTS = /[\^²³₀-₉∫√∈≈⇒→−=\/·×÷π∞≤≥≠∑*_{}<>|\\]/;
+
+let bad = 0;
+for (const f of collect(process.argv.slice(2))) {
+  const err = [], warn = [];
+  let V;
+  try { V = loadVideo(f); } catch (e) { console.error(`✗ ${f}: lỗi cú pháp: ${e.message}`); bad++; continue; }
+  if (!V || !Array.isArray(V.scenes) || !V.scenes.length) { console.error(`✗ ${f}: thiếu mảng scenes`); bad++; continue; }
+  if (!V.tag) err.push('thiếu tag');
+  if (!V.title) err.push('thiếu title');
+  let est = 0;
+  const long = V.meta && V.meta.format === 'long';
+  V.scenes.forEach((s, i) => {
+    const w = `scene ${i + 1} (${s.type})`;
+    if (!TYPES[s.type]) return err.push(`${w}: type không hợp lệ`);
+    TYPES[s.type].forEach(k => { if (s[k] == null || s[k] === '') err.push(`${w}: thiếu "${k}"`); });
+    if (!s.tts || !s.tts.trim()) err.push(`${w}: thiếu tts`);
+    else {
+      const m = s.tts.match(BAD_TTS);
+      if (m) err.push(`${w}: tts còn ký tự "${m[0]}" (TTS sẽ đọc sai, hãy viết bằng chữ)`);
+      if (/\d[a-z]/i.test(s.tts)) warn.push(`${w}: tts có chữ dính số, kiểm tra cách đọc`);
+    }
+    est += (s.tts || '').length / 21 + (s.pad ?? (long ? PAD_LONG : PAD)[s.type] ?? .3);
+    if (s.type === 'outro' && String(s.answer).split('\n').length > 2) err.push(`${w}: answer tối đa 2 dòng`);
+    if (s.type === 'hook' && s.text && s.text.split('\n').length > 3) err.push(`${w}: hook tối đa 3 dòng`);
+    if (s.type === 'problem' && s.options && (s.options.length !== 2 || !(s.correct in s.options))) err.push(`${w}: cần đúng 2 options và correct là 0/1`);
+    if (s.type === 'rule' && s.items) {
+      if (s.items.length > 5) err.push(`${w}: tối đa 5 items`);
+      [s.pick, s.other].forEach(k => { if (k != null && !(k in s.items)) err.push(`${w}: pick/other ngoài phạm vi items`); });
+    }
+    if (s.plot) try {
+      const fn = new Function('x', 'with(Math){return (' + s.plot.fn + ')}');
+      if (/\^/.test(s.plot.fn)) err.push(`${w}: plot.fn dùng ^ (là XOR trong JS), hãy viết x*x hoặc pow(x,2)`);
+      if (!Number.isFinite(fn((s.plot.x[0] + s.plot.x[1]) / 2))) err.push(`${w}: plot.fn không ra số`);
+    } catch (e) { err.push(`${w}: plot.fn lỗi: ${e.message}`); }
+  });
+  if (V.scenes[0].type !== 'hook') warn.push('cảnh đầu nên là hook');
+  const [lo, hi] = long ? [240, 420] : [22, 40];
+  if (est < lo || est > hi) warn.push(`độ dài ước tính ${est.toFixed(0)}s (mục tiêu ${long ? '4-7 phút' : '~30s'})`);
+  const name = path.basename(f);
+  err.forEach(m => console.error(`✗ ${name}: ${m}`));
+  warn.forEach(m => console.warn(`! ${name}: ${m}`));
+  if (!err.length) console.log(`✓ ${name} (ước tính ${est.toFixed(1)}s)`);
+  bad += err.length;
+}
+process.exit(bad ? 1 : 0);
