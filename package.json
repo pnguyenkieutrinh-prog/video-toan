@@ -1,1 +1,14 @@
-
+{
+  "name": "video-toan",
+  "version": "2.0.0",
+  "private": true,
+  "scripts": {
+    "validate": "node validate.js videos",
+    "tts": "node tts.js videos",
+    "export": "node export.js videos",
+    "build": "node validate.js videos && node tts.js videos && node export.js videos"
+  },
+  "dependencies": {
+    "puppeteer": "^24.0.0"
+  }
+}
