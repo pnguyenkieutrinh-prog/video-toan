@@ -1,5 +1,5 @@
 window.VIDEO = {
-  meta: { day: 6, format: 'short', topic: 'toan-9-rut-gon-can' },
+  meta: { day: 6, format: 'short', topic: 'toan-9-rut-gon-can', handle: '@toan9len10' },
   tag: 'MẸO THI VÀO 10',
   title: 'RÚT GỌN CĂN THỨC',
 
@@ -31,6 +31,15 @@ window.VIDEO = {
     { type: 'trap', id: 'trap', stamp: 'LỖI SỐ 1',
       lines: ['Quên đóng ngoặc khi trừ phân thức', '⇒ Sai dấu toàn bộ tử', 'Luôn bọc tử thứ hai trong ngoặc!'],
       tts: 'Lỗi số một, quên đóng ngoặc khi trừ phân thức, dẫn đến sai dấu. Luôn đặt tử thứ hai trong ngoặc.' },
+
+    { type: 'compare', id: 'compare',
+      left:  { title: '✗ SAI',  lines: ['Tử = (a+1)² − a − 1', '= a² + a', 'Sai dấu!'] },
+      right: { title: '✓ ĐÚNG', lines: ['Tử = (a+1)² − (a−1)²', '= 4a', 'Đúng rồi!'] },
+      tts: 'So sánh nhé. Bên trái quên ngoặc nên ra a bình phương cộng a, sai. Bên phải có ngoặc nên ra bốn a, đúng.' },
+
+    { type: 'recap', id: 'recap', heading: 'NHỚ 3 ĐIỀU',
+      items: ['Đặt a = √x cho gọn', 'Luôn ghi điều kiện: x ≥ 0, x ≠ 1', 'Trừ phân thức: đóng ngoặc tử thứ hai'],
+      tts: 'Nhớ ba điều. Một, đặt a bằng căn ích. Hai, luôn ghi điều kiện. Ba, trừ phân thức thì đóng ngoặc tử thứ hai.' },
 
     { type: 'outro', id: 'outro',
       answer: 'Thử x = 4 → P = 8/3\nĐúng rồi!',
