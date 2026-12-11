@@ -1,1 +1,80 @@
+const puppeteer = require('puppeteer');
+const { spawn, spawnSync } = require('child_process');
+const { pathToFileURL } = require('url');
+const path = require('path'), fs = require('fs');
+const { collect } = require('./lib');
 
+const FPS = +process.env.FPS || 30;
+const TEMPLATE = path.resolve(__dirname, 'template.html');
+const BGM = path.resolve(__dirname, 'assets/bgm.mp3');       // tùy chọn: nhạc nền, tự nhận nếu có
+const NOAUDIO = process.env.NOAUDIO === '1';
+
+function run(cmd, args) {
+  const r = spawnSync(cmd, args, { stdio: ['ignore', 'inherit', 'inherit'] });
+  if (r.status !== 0) throw new Error(`${cmd} lỗi, mã ${r.status}`);
+}
+
+/** Ghép audio từng cảnh (đệm im lặng cho đủ độ dài cảnh) + nhạc nền nhỏ + video */
+function mux(silent, outFile, scenes, timing, total) {
+  const inputs = ['-i', silent], fc = [];
+  scenes.forEach((s, i) => {
+    const f = timing[i] && timing[i].file, d = s.dur.toFixed(3);
+    if (f) { inputs.push('-i', f); fc.push(`[${i + 1}:a]aresample=44100,aformat=channel_layouts=mono,apad=whole_dur=${d},atrim=0:${d}[a${i}]`); }
+    else { inputs.push('-f', 'lavfi', '-t', d, '-i', 'anullsrc=r=44100:cl=mono'); fc.push(`[${i + 1}:a]atrim=0:${d}[a${i}]`); }
+  });
+  fc.push(scenes.map((_, i) => `[a${i}]`).join('') + `concat=n=${scenes.length}:v=0:a=1[voice]`);
+  let map = '[voice]';
+  if (fs.existsSync(BGM)) {
+    inputs.push('-stream_loop', '-1', '-i', BGM);
+    fc.push(`[${scenes.length + 1}:a]volume=0.10,aformat=channel_layouts=mono,atrim=0:${total.toFixed(3)},afade=t=out:st=${(total - 1).toFixed(3)}:d=1[bgm]`);
+    fc.push('[voice][bgm]amix=inputs=2:duration=first:normalize=0[mix]'); map = '[mix]';
+  }
+  run('ffmpeg', ['-y', '-loglevel', 'error', ...inputs, '-filter_complex', fc.join(';'),
+    '-map', '0:v', '-map', map, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ac', '2', '-shortest', '-movflags', '+faststart', outFile]);
+}
+
+async function renderOne(browser, file) {
+  const name = path.basename(file, '.js');
+  fs.mkdirSync('out', { recursive: true });
+  const outFile = path.join('out', name + '.mp4'), silent = path.join('out', name + '.silent.mp4');
+  const tfile = path.join('cache/timing', name + '.json');
+  let timing = null;
+  if (!NOAUDIO) {
+    if (!fs.existsSync(tfile)) throw new Error(`Thiếu ${tfile}. Chạy "node tts.js ${file}" trước (hoặc NOAUDIO=1).`);
+    timing = JSON.parse(fs.readFileSync(tfile, 'utf8'));
+  }
+
+  const page = await browser.newPage();
+  page.on('pageerror', e => { throw e; });
+  const rel = path.relative(__dirname, path.resolve(file)).split(path.sep).join('/');
+  await page.goto(pathToFileURL(TEMPLATE).href + '?export=1&v=' + encodeURIComponent(rel));
+  await page.waitForFunction('window.__ready === true', { timeout: 15000 });
+  if (timing) await page.evaluate(tm => window.__applyTiming(tm), timing);
+
+  const { D, scenes } = await page.evaluate(() => ({ D: VIDEO.duration, scenes: VIDEO.scenes.map(s => ({ t0: s.t0, dur: s.dur })) }));
+  const N = Math.round(D * FPS);
+  console.log(`${name}: ${D.toFixed(1)}s, ${N} frame`);
+
+  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-vcodec', 'mjpeg', '-i', '-',
+    '-c:v', 'libx264', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-crf', '20', '-movflags', '+faststart', silent],
+    { stdio: ['pipe', 'inherit', 'inherit'] });
+  const done = new Promise((res, rej) => { ff.on('error', rej); ff.on('close', c => (c === 0 ? res() : rej(new Error('ffmpeg lỗi, mã ' + c)))); });
+
+  for (let i = 0; i < N; i++) {
+    const b64 = await page.evaluate(t => { render(t); return document.getElementById('canvas').toDataURL('image/jpeg', 0.92).split(',')[1]; }, i / FPS);
+    if (!ff.stdin.write(Buffer.from(b64, 'base64'))) await new Promise(r => ff.stdin.once('drain', r));
+    if (i % FPS === 0) process.stdout.write(`\r${name}: ${i}/${N} frame`);
+  }
+  ff.stdin.end(); await done; await page.close();
+
+  if (timing) { mux(silent, outFile, scenes, timing, D); fs.unlinkSync(silent); }
+  else fs.renameSync(silent, outFile);
+  console.log(`\r${name}: xong -> ${outFile}        `);
+}
+
+(async () => {
+  const files = collect(process.argv.slice(2));
+  if (!files.length) { console.log('Cách dùng: node export.js videos/001.js  hoặc  node export.js videos'); process.exit(1); }
+  const browser = await puppeteer.launch({ args: ['--no-sandbox', '--disable-setuid-sandbox'] });
+  try { for (const f of files) await renderOne(browser, f); } finally { await browser.close(); }
+})().catch(e => { console.error(e); process.exit(1); });
