@@ -5,36 +5,37 @@ window.VIDEO = {
 
   scenes: [
     { type: 'hook', id: 'hook',
-      text: 'MẸO RÚT GỌN\nCĂN THỨC', hl: 'CĂN THỨC', sub: 'Lỗi nhiều bạn mắc nhất',
-      tts: 'Rút gọn căn thức, đừng sai dấu nữa!' },
+      text: 'MẸO ĂN TRỌN\nĐIỂM RÚT\nGỌN CĂN', hl: 'TRỌN ĐIỂM', sub: 'Câu 1 đề thi vào 10, dễ ăn 2 điểm',
+      tts: 'Câu một đề thi vào mười dễ ăn trọn hai điểm nhất, nhưng nhiều bạn vẫn mất điểm oan vì quên bước đầu tiên!' },
 
-    { type: 'problem', id: 'problem', label: 'ĐỀ THI VÀO 10',
-      expr: 'P = \\frac{\\sqrt{x} + 1}{\\sqrt{x} − 1} − \\frac{\\sqrt{x} − 1}{\\sqrt{x} + 1}',
-      question: 'Rút gọn P, kết quả là?',
-      options: ['\\frac{4\\sqrt{x}}{x − 1}', '\\frac{4}{x − 1}'], correct: 0,
-      pad: 2.5,
-      tts: 'Cho pê bằng hiệu hai phân thức này. Rút gọn pê, nghĩ nhanh nào!' },
+    { type: 'rule', id: 'b1', step: 'BƯỚC 1 · KIỂM TRA ĐKXĐ', title: 'LUÔN VIẾT ĐKXĐ TRƯỚC KHI ĐẶT BÚT',
+      items: ['P = \\frac{\\sqrt{x} + 1}{\\sqrt{x} − 1} − \\frac{\\sqrt{x} − 1}{\\sqrt{x} + 1}', 'Biểu thức trong căn ≥ 0', 'Mẫu số ≠ 0'],
+      pick: 1, other: 2, pickLabel: 'Căn', otherLabel: 'Mẫu',
+      apply: '⇒ ĐKXĐ: x ≥ 0, x ≠ 1',
+      tts: 'Bước một, luôn kiểm tra điều kiện xác định trước khi đặt bút. Biểu thức trong căn phải lớn hơn hoặc bằng không, mẫu số phải khác không.' },
 
-    { type: 'rule', id: 'rule', title: 'ĐẶT a = √x CHO GỌN',
-      items: ['Điều kiện: x ≥ 0, x ≠ 1', 'Suy ra: a ≥ 0, a ≠ 1', 'P = \\frac{a+1}{a−1} − \\frac{a−1}{a+1}'],
-      pick: 2, other: 0, pickLabel: 'Thay a', otherLabel: 'Điều kiện',
-      apply: '⇒ Quy đồng mẫu (a−1)(a+1)',
-      tts: 'Đặt A bằng căn ích. Điều kiện, A lớn hơn hoặc bằng không, A khác một.' },
+    { type: 'steps', id: 'b2', step: 'BƯỚC 2 · QUY ĐỒNG, RÚT GỌN',
+      lines: ['Mẫu: x − 1 = (√x−1)(√x+1)',
+              'Tử: (√x+1)² − (√x−1)² = 4√x',
+              'P = \\frac{4\\sqrt{x}}{x − 1}'],
+      tts: 'Bước hai, quy đồng và rút gọn. Nhớ phân tích mẫu thành nhân tử bằng hằng đẳng thức, sau đó đổi dấu cẩn thận trước dấu trừ.' },
 
-    { type: 'steps', id: 'steps',
-      lines: ['Mẫu chung: (a−1)(a+1) = a² − 1',
-              'Tử: (a+1)² − (a−1)² = 4a',
-              'Rút gọn: P = \\frac{4a}{a² − 1}',
-              'Thay a = √x: P = \\frac{4\\sqrt{x}}{x − 1}'],
-      tts: 'Quy đồng, tử bằng bốn A. Vậy pê bằng bốn căn ích chia ích trừ một.' },
+    { type: 'steps', id: 'b3', step: 'BƯỚC 3 · CÂU HỎI PHỤ',
+      lines: ['Câu phụ: tìm x để P > 0',
+              'Vì 4√x > 0 (x > 0) nên x − 1 > 0',
+              'x > 1 → thỏa ĐKXĐ ✓'],
+      tts: 'Bước ba, câu hỏi phụ. Giải xong bắt buộc phải đối chiếu lại điều kiện xác định!' },
 
-    { type: 'trap', id: 'trap', stamp: 'LỖI SỐ 1',
-      lines: ['Quên đóng ngoặc khi trừ phân thức', '⇒ Sai dấu toàn bộ tử', 'Luôn bọc tử thứ hai trong ngoặc!'],
-      tts: 'Lỗi hay gặp, quên đóng ngoặc khi trừ phân thức, nên sai dấu.' },
+    { type: 'steps', id: 'check', step: 'MẸO THỬ LẠI NHANH',
+      lines: ['Chọn x = 4 (thỏa ĐKXĐ)',
+              'Đề bài: \\frac{3}{1} − \\frac{1}{3} = \\frac{8}{3}',
+              'Rút gọn: \\frac{4\\sqrt{4}}{4 − 1} = \\frac{8}{3}',
+              'Hai kết quả bằng nhau ⇒ đúng ✓'],
+      tts: 'Mẹo kiểm tra nhanh, thay một giá trị ích thỏa điều kiện vào đề bài và biểu thức rút gọn. Hai kết quả bằng nhau là bạn làm đúng!' },
 
     { type: 'outro', id: 'outro',
-      answer: 'Thử x = 4 → P = 8/3\nĐúng rồi!',
-      cta: 'COMMENT "ĐÚNG" NHẬN ĐỀ', follow: 'Follow xem video tiếp theo',
-      tts: 'Thử ích bằng bốn, pê bằng tám phần ba. Comment đúng nhé!' }
+      answer: 'Lưu lại để không\nmất điểm câu mở đầu!', answerLabel: 'GHI NHỚ',
+      cta: 'COMMENT DẠNG TIẾP THEO', follow: 'Follow Mẹo Toán Vào 10',
+      tts: 'Lưu lại để không mất điểm câu mở đầu nhé. Tiếp theo bạn muốn ôn dạng nào?' }
   ]
 };
