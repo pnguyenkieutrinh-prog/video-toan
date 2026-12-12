@@ -22,16 +22,17 @@ window.VIDEO = {
 
     { type: 'steps', id: 'b3', step: 'BƯỚC 3 · CÂU HỎI PHỤ',
       lines: ['Câu phụ: tìm x để P > 0',
-              'Vì 4√x > 0 (x > 0) nên x − 1 > 0',
+              'Tử 4√x > 0 (x > 0) ⇒ mẫu x − 1 > 0',
               'x > 1 → thỏa ĐKXĐ ✓'],
-      tts: 'Bước ba, câu hỏi phụ. Giải xong bắt buộc phải đối chiếu lại điều kiện xác định!' },
+      tts: 'Bước ba, câu hỏi phụ. Tìm ích để pê lớn hơn không. Vì tử dương khi ích lớn hơn không, nên mẫu ích trừ một cũng phải lớn hơn không, được ích lớn hơn một. Đối chiếu với điều kiện xác định là thỏa mãn!' },
 
     { type: 'steps', id: 'check', step: 'MẸO THỬ LẠI NHANH',
       lines: ['Chọn x = 4 (thỏa ĐKXĐ)',
-              'Đề bài: \\frac{3}{1} − \\frac{1}{3} = \\frac{8}{3}',
+              'Thay x = 4: \\frac{2+1}{2−1} − \\frac{2−1}{2+1}',
+              '= 3 − \\frac{1}{3} = \\frac{8}{3}',
               'Rút gọn: \\frac{4\\sqrt{4}}{4 − 1} = \\frac{8}{3}',
               'Hai kết quả bằng nhau ⇒ đúng ✓'],
-      tts: 'Mẹo kiểm tra nhanh, thay một giá trị ích thỏa điều kiện vào đề bài và biểu thức rút gọn. Hai kết quả bằng nhau là bạn làm đúng!' },
+      tts: 'Mẹo kiểm tra nhanh. Thay ích bằng bốn vào đề bài, được ba trừ một phần ba, bằng tám phần ba. Rút gọn cũng ra tám phần ba. Hai kết quả bằng nhau là bạn làm đúng!' },
 
     { type: 'outro', id: 'outro',
       answer: 'Lưu lại để không\nmất điểm câu mở đầu!', answerLabel: 'GHI NHỚ',
