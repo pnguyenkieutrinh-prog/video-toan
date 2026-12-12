@@ -1,6 +1,6 @@
 /* ==========================================================================
    FX-PACK: nâng cấp template video Toán (chạy SAU engine, không sửa file gốc)
-   1. Phụ đề karaoke (MẶC ĐỊNH TẮT; bật bằng meta.subtitles: true)   2. Cú nói chuyện + mũ cử nhân + nhảy mừng
+   1. Phụ đề karaoke (MẶC ĐỊNH TẮT; bật bằng meta.subtitles: true)   2. Cú vàng đáng yêu: nói chuyện, chỉ tay theo bài, nghĩ, ăn mừng, vẫy tay (+ nhãn s.step)
    3. Chuyển cảnh kiểu màn quét     4. Camera zoom nhẹ mỗi cảnh
    5. Cảnh mới: compare (SAI/ĐÚNG), recap (nhớ 3 điều)
    6. Nhãn "BÀI n · @handle" (meta.day, meta.handle)   7. Sửa chữ vàng khó đọc
@@ -71,55 +71,81 @@
     };
   });
 
-  /* --- cú vàng: chỉ tự thêm nếu template chưa có drawMascot --- */
-  let ownOwl = false;
-  if (!window.drawMascot) {
-    ownOwl = true;
-    window.getMascotState = type => (type === 'hook' || type === 'outro') ? 'excited' : type === 'trap' ? 'scared' : 'happy';
-    window.drawMascot = (t, state) => {
-      const ink = '#1E2A4A', blink = (t % 4) < .16;
-      ctx.save(); ctx.translate(88, 845 + Math.sin(t * 2.4) * 3); ctx.rotate(Math.sin(t * 1.5) * .04);
-      ctx.fillStyle = '#8B5CF6'; ctx.beginPath(); ctx.roundRect(-52, 32, 104, 6, 3); ctx.fill();
-      ctx.fillStyle = '#B45309';
-      ctx.beginPath(); ctx.ellipse(-31, 6, 9, 24, -.28, 0, 7); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(31, 6, 9, 24, .28, 0, 7); ctx.fill();
-      const g = ctx.createRadialGradient(-8, -18, 5, 0, 0, 48);
-      g.addColorStop(0, '#FDE68A'); g.addColorStop(.6, '#F59E0B'); g.addColorStop(1, '#D97706');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, 38, 44, 0, 0, 7); ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,255,.42)'; ctx.beginPath(); ctx.ellipse(0, 12, 24, 26, 0, 0, 7); ctx.fill();
-      ctx.strokeStyle = ink; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
-      if (blink) { [-1, 1].forEach(d => { ctx.beginPath(); ctx.moveTo(d * 18, -4); ctx.quadraticCurveTo(d * 12, 2, d * 6, -4); ctx.stroke(); }); }
-      else if (state === 'scared') { [-12, 12].forEach(x => { ctx.beginPath(); ctx.moveTo(x - 6, -10); ctx.lineTo(x + 6, 2); ctx.moveTo(x + 6, -10); ctx.lineTo(x - 6, 2); ctx.stroke(); }); }
-      else if (state === 'excited') { [-1, 1].forEach(d => { ctx.beginPath(); ctx.moveTo(d * 18, -2); ctx.quadraticCurveTo(d * 12, -12, d * 6, -2); ctx.stroke(); }); }
-      else {
-        [-12, 12].forEach(x => { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, -4, 11, 0, 7); ctx.fill();
-          ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(x, -2, 6.5, 0, 7); ctx.fill();
-          ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x + 2, -5, 2.6, 0, 7); ctx.fill(); });
-      }
-      ctx.fillStyle = '#F59E0B'; ctx.beginPath(); ctx.moveTo(-6, 9); ctx.lineTo(6, 9); ctx.lineTo(0, 19); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#D97706'; ctx.beginPath(); ctx.ellipse(-12, 40, 7, 4, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(12, 40, 7, 4, 0, 0, 7); ctx.fill();
-      if (state === 'scared') { ctx.fillStyle = C.red; ctx.beginPath(); ctx.arc(30, -28, 8, 0, 7); ctx.fill(); text('!', 30, -27, 14, '#fff', 'center', 900, INF); }
-      ctx.restore();
-    };
+  /* ===== CÚ VÀNG ĐÁNG YÊU: biểu cảm + cử động theo bài học =====
+     hook: nhảy mừng | problem: chống cằm suy nghĩ rồi ăn mừng khi lộ đáp án
+     rule/steps: chỉ tay vào bảng, mắt nhìn theo dòng đang hiện, gật đầu mỗi bước mới
+     outro: vẫy tay, thả tim | trap: hoảng hốt */
+  let owlCalled = false;
+  const stepIdx = (n, lt, base, span) => { let c = -1; for (let k = 0; k < n; k++) if (lt >= base + k * span / n) c = k; return c; };
+  const nod = (d, k = 8) => d >= 0 ? Math.abs(Math.sin(d * 12)) * k * Math.exp(-d * 4) : 0;
+  function owlPose(t) {
+    const s = VID().scenes[sceneAt(t)], lt = t - s.t0, ty = s.type;
+    const P = { talk: lt < (s.audio || 0), lt, hop: 0, wr: -.2, wl: .2, tilt: 0, lx: 0, ly: 0, mood: 'happy', bubble: false, heart: false };
+    if (ty === 'hook') { P.mood = 'wow'; P.wr = -2.1; P.wl = 2.1; P.hop = -Math.abs(Math.sin(lt * 14)) * 14 * Math.exp(-lt * .9); }
+    else if (ty === 'problem') {
+      const d = lt - (s.dur - .7);
+      if (d < 0) { P.bubble = true; P.wr = .9; P.lx = 1; P.ly = -1; P.tilt = Math.sin(lt * 2) * .08; }
+      else { P.mood = 'cheer'; P.wr = -2.3; P.wl = 2.3; P.hop = -nod(d, 18); }
+    } else if (ty === 'rule') {
+      const n = s.items.length, span = Math.max(.8, s.dur * .5 - .5), c = Math.max(0, stepIdx(n, lt, .5, span));
+      P.wr = -1.9 + Math.sin(lt * 4) * .12; P.lx = .8; P.ly = -(.9 - c * .35); P.hop = -nod(lt - (.5 + c * span / n));
+      if (lt >= s.dur * .8) { P.mood = 'cheer'; P.wl = 2.2; P.hop = -nod(lt - s.dur * .8, 14); }
+    } else if (ty === 'steps') {
+      const n = s.lines.length, span = Math.max(1, s.dur * .55), c = Math.max(0, stepIdx(n, lt, .5, span));
+      P.wr = -1.9 + Math.sin(lt * 4) * .12; P.lx = .7; P.ly = -(1 - c * .12); P.hop = -nod(lt - (.5 + c * span / n));
+      if (c === n - 1 && lt > .5 + (n - 1) * span / n + .6) { P.mood = 'cheer'; P.wl = 2.2; }
+    } else if (ty === 'trap') { P.mood = 'scared'; P.wr = -1; P.wl = 1; P.tilt = Math.sin(lt * 40) * .05; }
+    else if (ty === 'outro') { P.mood = 'cheer'; P.heart = true; P.wr = -2.3 + Math.sin(lt * 9) * .4; P.hop = -Math.abs(Math.sin(lt * 5)) * 7; }
+    return P;
   }
-
-  /* --- cú: nói chuyện (mỏ mở theo lời đọc), mũ cử nhân, nhảy khi lộ đáp án --- */
-  if (window.drawMascot) {
-    const M0 = window.drawMascot;
-    window.drawMascot = (t, state) => {
-      const s = VID().scenes[sceneAt(t)], lt = t - s.t0, talk = lt < (s.audio || 0);
-      let hop = 0;
-      if (s.type === 'problem') { const d = lt - (s.dur - .7); if (d > 0 && d < 1.2) hop = -Math.abs(Math.sin(d * 9)) * 18 * Math.exp(-d * 3); }
-      if (s.type === 'outro') hop = -Math.abs(Math.sin(lt * 6)) * 10;
-      ctx.save(); ctx.translate(0, hop); M0(t, state);
-      ctx.translate(88, 845 + Math.sin(t * 2.4) * 3); ctx.rotate(Math.sin(t * 1.5) * .04);
-      if (talk && state !== 'scared') { ctx.fillStyle = '#7C2D12'; ctx.beginPath(); ctx.ellipse(0, 13.5, 3.2, 1 + 3 * Math.abs(Math.sin(lt * 16)), 0, 0, 7); ctx.fill(); }
-      ctx.fillStyle = '#1E2A4A'; ctx.fillRect(-14, -44, 28, 9);                        // mũ cử nhân
-      ctx.beginPath(); ctx.moveTo(0, -58); ctx.lineTo(36, -47); ctx.lineTo(0, -36); ctx.lineTo(-36, -47); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = AMB; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(30, -46); ctx.lineTo(33, -30 + Math.sin(t * 5) * 2); ctx.stroke();
-      ctx.restore();
-    };
-  }
+  window.drawMascot = t => {
+    owlCalled = true;
+    const P = owlPose(t), ink = '#1E2A4A', blink = (t % 4) < .14, wow = P.mood === 'wow', sc_ = P.mood === 'scared';
+    ctx.save(); ctx.translate(86, 842 + Math.sin(t * 2.4) * 2.5 + P.hop); ctx.scale(1.1, 1.1); ctx.rotate(Math.sin(t * 1.5) * .03 + P.tilt);
+    ctx.fillStyle = 'rgba(30,42,74,.10)'; ctx.beginPath(); ctx.ellipse(0, 52 - P.hop, 42, 5, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#A78BFA'; ctx.beginPath(); ctx.roundRect(-54, 38, 108, 8, 4); ctx.fill();
+    const wing = (px, ang) => { ctx.save(); ctx.translate(px, -2); ctx.rotate(ang); ctx.fillStyle = '#C2650A'; ctx.beginPath(); ctx.ellipse(0, 20, 10, 25, 0, 0, 7); ctx.fill(); ctx.restore(); };
+    const frontR = P.wr > .4, frontL = P.wl < -.4;
+    if (!frontR) wing(34, P.wr); if (!frontL) wing(-34, P.wl);
+    ctx.fillStyle = '#F59E0B';                                   // tai lông
+    [-1, 1].forEach(d => { ctx.beginPath(); ctx.moveTo(d * 36, -22); ctx.lineTo(d * 31, -50); ctx.lineTo(d * 14, -38); ctx.closePath(); ctx.fill(); });
+    const g = ctx.createRadialGradient(-10, -20, 6, 0, 0, 52); g.addColorStop(0, '#FDE68A'); g.addColorStop(.6, '#F8B02B'); g.addColorStop(1, '#E08A12');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, 0, 40, 43, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(255,248,214,.9)'; ctx.beginPath(); ctx.ellipse(0, 16, 25, 26, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(224,138,18,.45)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+    [[-9, 20], [9, 20], [0, 30]].forEach(([x, y]) => { ctx.beginPath(); ctx.moveTo(x - 5, y); ctx.quadraticCurveTo(x, y + 6, x + 5, y); ctx.stroke(); });
+    [-13, 13].forEach(x => {                                     // mắt
+      const ey = -6;
+      if (blink || P.mood === 'cheer') { ctx.strokeStyle = ink; ctx.lineWidth = 3.4; ctx.beginPath(); ctx.moveTo(x - 8, ey + 2); ctx.quadraticCurveTo(x, ey - 9, x + 8, ey + 2); ctx.stroke(); return; }
+      ctx.fillStyle = '#fff'; ctx.strokeStyle = '#F2C14E'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, ey, wow || sc_ ? 15 : 13.5, 0, 7); ctx.fill(); ctx.stroke();
+      const pr = sc_ ? 3.5 : wow ? 6.5 : 8.5; ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(x + P.lx * 3.5, ey + 1 + P.ly * 3.5, pr, 0, 7); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x + P.lx * 3.5 + 2.5, ey - 2 + P.ly * 3.5, pr * .32, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.arc(x + P.lx * 3.5 - 2.5, ey + 4 + P.ly * 3.5, pr * .17, 0, 7); ctx.fill();
+    });
+    ctx.fillStyle = 'rgba(244,114,182,.5)'; [-1, 1].forEach(d => { ctx.beginPath(); ctx.ellipse(d * 26, 8, 6.5, 3.8, 0, 0, 7); ctx.fill(); });
+    ctx.fillStyle = '#FB923C'; ctx.beginPath(); ctx.moveTo(-5.5, 5); ctx.quadraticCurveTo(0, 1, 5.5, 5); ctx.lineTo(0, 15); ctx.closePath(); ctx.fill();
+    if (P.talk && !sc_) { ctx.fillStyle = '#7C2D12'; ctx.beginPath(); ctx.ellipse(0, 11, 2.6, 1 + 2.8 * Math.abs(Math.sin(P.lt * 16)), 0, 0, 7); ctx.fill(); }
+    ctx.fillStyle = '#F59E0B'; [-12, 12].forEach(x => { ctx.beginPath(); ctx.ellipse(x, 44, 8, 4, 0, 0, 7); ctx.fill(); });
+    if (frontR) wing(34, P.wr); if (frontL) wing(-34, P.wl);
+    ctx.fillStyle = ink; ctx.fillRect(-15, -44, 30, 10);          // mũ cử nhân
+    ctx.beginPath(); ctx.moveTo(0, -58); ctx.lineTo(38, -47); ctx.lineTo(0, -36); ctx.lineTo(-38, -47); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = AMB; ctx.beginPath(); ctx.arc(0, -47, 2.6, 0, 7); ctx.fill();
+    ctx.strokeStyle = AMB; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(32, -46); ctx.lineTo(35, -30 + Math.sin(t * 5) * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(35, -28 + Math.sin(t * 5) * 2, 3, 0, 7); ctx.fillStyle = AMB; ctx.fill();
+    if (P.bubble) {                                               // bong bóng suy nghĩ
+      const f = Math.sin(t * 3) * 2; ctx.fillStyle = '#fff'; ctx.strokeStyle = C.border; ctx.lineWidth = 2;
+      [[44, -56, 3], [54, -66, 4.5]].forEach(([x, y, r]) => { ctx.beginPath(); ctx.arc(x, y + f, r, 0, 7); ctx.fill(); ctx.stroke(); });
+      ctx.beginPath(); ctx.ellipse(76, -88 + f, 24, 16, 0, 0, 7); ctx.fill(); ctx.stroke(); text('?', 76, -87 + f, 22, ink, 'center', 900, INF);
+    }
+    if (P.heart) [0, 1].forEach(k => { const u = ((t * .7 + k * .5) % 1); ctx.globalAlpha = 1 - u; text('♥', 44 + k * 16, -50 - u * 40, 16 + k * 4, '#EC4899', 'center', 900, INF); ctx.globalAlpha = 1; });
+    if (P.mood === 'cheer') [0, 1, 2, 3].forEach(k => {           // lấp lánh
+      const a = t * 2 + k * 1.57, r = 62 + Math.sin(t * 6 + k) * 5, x = Math.cos(a) * r, y = -10 + Math.sin(a) * r * .8, z = 4 + 2 * Math.sin(t * 8 + k);
+      ctx.fillStyle = AMB; ctx.beginPath(); ctx.moveTo(x, y - z); ctx.lineTo(x + z * .4, y - z * .4); ctx.lineTo(x + z, y); ctx.lineTo(x + z * .4, y + z * .4);
+      ctx.lineTo(x, y + z); ctx.lineTo(x - z * .4, y + z * .4); ctx.lineTo(x - z, y); ctx.lineTo(x - z * .4, y - z * .4); ctx.closePath(); ctx.fill();
+    });
+    if (sc_) { ctx.fillStyle = '#60A5FA'; ctx.beginPath(); ctx.moveTo(34, -22); ctx.quadraticCurveTo(40, -10, 34, -8); ctx.quadraticCurveTo(28, -10, 34, -22); ctx.fill(); }
+    ctx.restore();
+  };
 
   /* --- phụ đề karaoke: từ đang đọc được tô vàng --- */
   function subtitles(s, lt) {
@@ -159,11 +185,12 @@
   /* --- gói render: vẽ thêm lớp phủ sau engine --- */
   const R0 = window.render;
   window.render = t => {
-    R0(t);
+    owlCalled = false; R0(t);
     const V = VID(); t = clamp(t, 0, V.duration - 1e-3);
     const i = sceneAt(t), s = V.scenes[i], lt = t - s.t0;
     ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0); ctx.globalAlpha = 1; noglow();
-    if (ownOwl) window.drawMascot(t, window.getMascotState(s.type));   // template chưa tự vẽ cú
+    if (!owlCalled) window.drawMascot(t);   // template chưa tự vẽ cú thì pack vẽ
+    if (s.step) { ctx.save(); ctx.globalAlpha = ease(lt / .3); chip(s.step, CX, 148, '#fff', ACC[s.type] || C.blue, 15); ctx.restore(); }
     curtain(i, lt, ACC[s.type] || C.blue);
     if ((V.meta || {}).subtitles) subtitles(s, lt);   // mặc định tắt
     const m = V.meta || {}, tag = [m.day ? 'BÀI ' + m.day : '', m.handle || ''].filter(Boolean).join(' · ');
