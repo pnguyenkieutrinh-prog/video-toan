@@ -1,42 +1,32 @@
 window.VIDEO = {
-  meta: { day: 0, format: 'short', topic: 'toan-9-rut-gon-can', handle: 'Series rút gọn căn thức_Tập 1' },
+  meta: { day: 0, format: 'short', topic: 'toan-9-tim-x-de-p-duong', handle: 'Series rút gọn căn thức_Tập 2' },
   tag: 'MẸO THI VÀO 10',
-  title: 'RÚT GỌN CĂN THỨC',
+  title: 'CÂU PHỤ: TÌM x ĐỂ P > 0',
 
   scenes: [
     { type: 'hook', id: 'hook',
-      text: 'MẸO ĂN TRỌN\nĐIỂM RÚT\nGỌN CĂN', hl: 'TRỌN ĐIỂM', sub: 'Câu 1 đề thi vào 10, dễ ăn 2 điểm',
-      tts: 'Câu một đề thi vào mười dễ ăn trọn hai điểm nhất, nhưng nhiều bạn vẫn mất điểm oan vì quên bước đầu tiên!' },
+      text: 'BẪY CÂU PHỤ\nTÌM x ĐỂ P > 0', hl: 'BẪY', sub: 'Đừng nhân chéo vội!',
+      tts: 'Rút gọn xong rồi mà sang câu phụ tìm ích để pê lớn hơn không lại sai? Coi chừng sập bẫy này!' },
 
-    { type: 'rule', id: 'b1', step: 'BƯỚC 1 · KIỂM TRA ĐKXĐ', title: 'LUÔN VIẾT ĐKXĐ TRƯỚC KHI ĐẶT BÚT',
-      items: ['P = \\frac{\\sqrt{x} + 1}{\\sqrt{x} − 1} − \\frac{\\sqrt{x} − 1}{\\sqrt{x} + 1}', 'Biểu thức trong căn ≥ 0', 'Mẫu số ≠ 0'],
-      pick: 1, other: 2, pickLabel: 'Căn', otherLabel: 'Mẫu',
-      apply: '⇒ ĐKXĐ: x ≥ 0, x ≠ 1',
-      tts: 'Bước một, luôn kiểm tra điều kiện xác định trước khi đặt bút. Biểu thức trong căn phải lớn hơn hoặc bằng không, mẫu số phải khác không.' },
+    { type: 'steps', id: 'recap', step: 'TỪ TẬP 1',
+      lines: ['Đã có: P = \\frac{4\\sqrt{x}}{x − 1}', 'ĐKXĐ: x ≥ 0, x ≠ 1'],
+      tts: 'Từ Tập một ta đã rút gọn được pê bằng bốn căn ích chia ích trừ một, với điều kiện xác định là ích lớn hơn hoặc bằng không và ích khác một.' },
 
-    { type: 'steps', id: 'b2', step: 'BƯỚC 2 · QUY ĐỒNG, RÚT GỌN',
-      lines: ['Mẫu: x − 1 = (√x−1)(√x+1)',
-              'Tử: (√x+1)² − (√x−1)² = 4√x',
-              'P = \\frac{4\\sqrt{x}}{x − 1}'],
-      tts: 'Bước hai, quy đồng và rút gọn. Nhớ phân tích mẫu thành nhân tử bằng hằng đẳng thức, sau đó đổi dấu cẩn thận trước dấu trừ.' },
+    { type: 'trap', id: 'trap', stamp: 'BẪY NHÂN CHÉO',
+      lines: ['Nhân chéo bỏ mẫu: P > 0 ⇒ 4√x > 0', '⇒ x > 0 ✗ (thiếu dấu của mẫu!)', 'Thử x = 1/4: P = −8/3 < 0'],
+      tts: 'Nhiều bạn vội nhân chéo khử mẫu hoặc quên mất tử số đang chứa căn. Với phân thức, muốn xét dấu nhanh hãy nhìn dấu của tử trước.' },
 
-    { type: 'steps', id: 'b3', step: 'BƯỚC 3 · CÂU HỎI PHỤ',
-      lines: ['Câu phụ: tìm x để P > 0',
-              'Tử 4√x > 0 (x > 0) ⇒ mẫu x − 1 > 0',
-              'x > 1 → thỏa ĐKXĐ ✓'],
-      tts: 'Bước ba, câu hỏi phụ. Tìm ích để pê lớn hơn không. Vì tử dương khi ích lớn hơn không, nên mẫu ích trừ một cũng phải lớn hơn không, được ích lớn hơn một. Đối chiếu với điều kiện xác định là thỏa mãn!' },
+    { type: 'steps', id: 'sign', step: 'XÉT DẤU TỬ TRƯỚC',
+      lines: ['Tử: 4√x > 0 (khi x > 0)', 'P > 0 ⇔ mẫu x − 1 > 0', '⇔ x > 1'],
+      tts: 'Với ích lớn hơn không và ích khác một, tử số bốn căn ích luôn dương. Để pê lớn hơn không thì mẫu số ích trừ một cũng phải lớn hơn không, suy ra ích lớn hơn một.' },
 
-    { type: 'steps', id: 'check', step: 'MẸO THỬ LẠI NHANH',
-      lines: ['Chọn x = 4 (thỏa ĐKXĐ)',
-              'Thay x = 4: \\frac{2+1}{2−1} − \\frac{2−1}{2+1}',
-              '= 3 − \\frac{1}{3} = \\frac{8}{3}',
-              'Rút gọn: \\frac{4\\sqrt{4}}{4 − 1} = \\frac{8}{3}',
-              'Hai kết quả bằng nhau ⇒ đúng ✓'],
-      tts: 'Mẹo kiểm tra nhanh. Thay ích bằng bốn vào đề bài, được ba trừ một phần ba, bằng tám phần ba. Rút gọn cũng ra tám phần ba. Hai kết quả bằng nhau là bạn làm đúng!' },
+    { type: 'steps', id: 'conclude', step: 'ĐỐI CHIẾU ĐKXĐ',
+      lines: ['Kết luận: x > 1 (thỏa ĐKXĐ)', 'Thử x = 4 → P = \\frac{8}{3} > 0 ✓'],
+      tts: 'Đối chiếu với điều kiện ích lớn hơn hoặc bằng không và ích khác một, ta nhận ích lớn hơn một. Thử lấy ích bằng bốn lớn hơn một thì pê bằng tám phần ba lớn hơn không, chuẩn luôn!' },
 
     { type: 'outro', id: 'outro',
-      answer: 'Lưu lại để không\nmất điểm câu mở đầu!', answerLabel: 'GHI NHỚ',
-      cta: 'COMMENT DẠNG TIẾP THEO', follow: 'Follow Mẹo Toán Vào 10',
-      tts: 'Lưu lại để không mất điểm câu mở đầu nhé. Tiếp theo bạn muốn ôn dạng nào?' }
+      answer: 'Tìm x để P < 0?', answerLabel: 'THỬ SỨC',
+      cta: 'COMMENT ĐÁP ÁN', follow: 'Lưu video để ôn nhé',
+      tts: 'Nếu đề đổi thành tìm ích để pê nhỏ hơn không, với ích lớn hơn không, ích khác một, bạn ra khoảng nào? Bình luận đáp án và lưu lại ôn nhé!' }
   ]
 };
