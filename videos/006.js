@@ -13,11 +13,11 @@ window.VIDEO = {
       tts: 'Từ Tập một ta đã rút gọn được pê bằng bốn căn ích chia ích trừ một, với điều kiện xác định là ích lớn hơn hoặc bằng không và ích khác một.' },
 
     { type: 'trap', id: 'trap', stamp: 'BẪY NHÂN CHÉO',
-      lines: ['Nhân chéo bỏ mẫu: P > 0 ⇒ 4√x > 0', '⇒ x > 0 ✗ (thiếu dấu của mẫu!)', 'Thử x = 1/4: P = −8/3 < 0'],
+      lines: ['Nhân chéo bỏ mẫu: P > 0 ⇒ 4\\sqrt{x} > 0', '⇒ x > 0 ✗ (thiếu dấu của mẫu!)', 'Thử x = \\frac{1}{4}: P = −\\frac{8}{3} < 0'],
       tts: 'Nhiều bạn vội nhân chéo khử mẫu hoặc quên mất tử số đang chứa căn. Với phân thức, muốn xét dấu nhanh hãy nhìn dấu của tử trước.' },
 
     { type: 'steps', id: 'sign', step: 'XÉT DẤU TỬ TRƯỚC',
-      lines: ['Tử: 4√x > 0 (khi x > 0)', 'P > 0 ⇔ mẫu x − 1 > 0', '⇔ x > 1'],
+      lines: ['Tử: 4\\sqrt{x} > 0 (khi x > 0)', 'P > 0 ⇔ mẫu x − 1 > 0', '⇔ x > 1'],
       tts: 'Với ích lớn hơn không và ích khác một, tử số bốn căn ích luôn dương. Để pê lớn hơn không thì mẫu số ích trừ một cũng phải lớn hơn không, suy ra ích lớn hơn một.' },
 
     { type: 'steps', id: 'conclude', step: 'ĐỐI CHIẾU ĐKXĐ',
