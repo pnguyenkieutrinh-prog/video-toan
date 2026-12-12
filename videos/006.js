@@ -1,5 +1,5 @@
 window.VIDEO = {
-  meta: { day: 6, format: 'short', topic: 'toan-9-rut-gon-can', handle: '@toan9len10' },
+  meta: { day: 0, format: 'short', topic: 'toan-9-rut-gon-can', handle: 'Series rút gọn căn thức_Tập 1' },
   tag: 'MẸO THI VÀO 10',
   title: 'RÚT GỌN CĂN THỨC',
 
@@ -19,14 +19,14 @@ window.VIDEO = {
       items: ['Điều kiện: x ≥ 0, x ≠ 1', 'Suy ra: a ≥ 0, a ≠ 1', 'P = \\frac{a+1}{a−1} − \\frac{a−1}{a+1}'],
       pick: 2, other: 0, pickLabel: 'Thay a', otherLabel: 'Điều kiện',
       apply: '⇒ Quy đồng mẫu (a−1)(a+1)',
-      tts: 'Đặt a bằng căn ích. Điều kiện, a lớn hơn hoặc bằng không, a khác một.' },
+      tts: 'Đặt A bằng căn ích. Điều kiện, A lớn hơn hoặc bằng không, A khác một.' },
 
     { type: 'steps', id: 'steps',
       lines: ['Mẫu chung: (a−1)(a+1) = a² − 1',
               'Tử: (a+1)² − (a−1)² = 4a',
               'Rút gọn: P = \\frac{4a}{a² − 1}',
               'Thay a = √x: P = \\frac{4\\sqrt{x}}{x − 1}'],
-      tts: 'Quy đồng, tử bằng bốn a. Vậy pê bằng bốn căn ích chia ích trừ một.' },
+      tts: 'Quy đồng, tử bằng bốn A. Vậy pê bằng bốn căn ích chia ích trừ một.' },
 
     { type: 'trap', id: 'trap', stamp: 'LỖI SỐ 1',
       lines: ['Quên đóng ngoặc khi trừ phân thức', '⇒ Sai dấu toàn bộ tử', 'Luôn bọc tử thứ hai trong ngoặc!'],
