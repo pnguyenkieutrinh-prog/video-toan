@@ -14,6 +14,18 @@
   ACC.compare = C.purple; ACC.recap = C.green;
   PAD.compare = .8; PAD.recap = 1.2; PAD_LONG.compare = 1.2; PAD_LONG.recap = 1.6;
 
+  /* --- công thức hiện theo từng phần (phân số/căn hiện trọn vẹn, mờ dần) thay vì quét cắt ngang chữ --- */
+  window.mathDrawRow = (Ly, cx, cy, color, reveal = 1) => {
+    const x = cx - Ly.w / 2;
+    if (reveal >= 1) return mDraw(Ly, x, cy, color);
+    Ly.items.forEach(it => {
+      const a = clamp((reveal * (Ly.w + 40) - it.x) / 40);
+      if (a <= 0) return;
+      ctx.save(); ctx.globalAlpha *= a; ctx.translate(0, (1 - a) * 6);
+      mDraw({ items: [it], sz: Ly.sz, wt: Ly.wt }, x, cy, color); ctx.restore();
+    });
+  };
+
   /* --- cảnh compare: 2 thẻ SAI / ĐÚNG, hỗ trợ \\frac \\sqrt --- */
   SCENES.compare = (s, lt) => {
     const cw = 232, y = 180, side = [[s.left, L, C.red, '#FFF1F1', '✗ SAI'], [s.right, L + cw + 16, C.green, '#E7F8F0', '✓ ĐÚNG']];
@@ -155,7 +167,6 @@
     curtain(i, lt, ACC[s.type] || C.blue);
     if ((V.meta || {}).subtitles) subtitles(s, lt);   // mặc định tắt
     const m = V.meta || {}, tag = [m.day ? 'BÀI ' + m.day : '', m.handle || ''].filter(Boolean).join(' · ');
-    if (tag) text(tag, L + CW, 60, 15, C.muted, 'right', 800, 200);
+    if (tag) text(tag, L + CW, 60, 15, C.muted, 'right', 800, 290);
   };
 })();
-       
