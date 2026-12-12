@@ -9,6 +9,17 @@
   const VID = () => window.VIDEO, AMB = C.amber || '#FBBF24';
   const sceneAt = t => { const S = VID().scenes; const i = S.findIndex(s => t < s.t0 + s.dur); return i < 0 ? S.length - 1 : i; };
 
+  /* --- MỌI chữ trên màn hình đều hiểu \\sqrt{..} và \\frac{..}{..} (trap, outro, tiêu đề...) ---
+     chữ thường có ký tự √ chỉ là dấu căn trơn, KHÔNG có gạch ngang phía trên; muốn gạch ngang phải viết \\sqrt{x} */
+  const T0 = window.text;
+  window.text = (s, x, y, size, color, align = 'left', weight = 600, maxW = CW) => {
+    if (typeof s === 'string' && (s.includes('\\sqrt') || s.includes('\\frac'))) {
+      const r = mathRow(s, size, weight, maxW), cx = align === 'center' ? x : align === 'right' ? x - r.w / 2 : x + r.w / 2;
+      window.mathDrawRow(r, cx, y, color); return r.w;
+    }
+    return T0(s, x, y, size, color, align, weight, maxW);
+  };
+
   /* --- màu & thời lượng cho cảnh mới --- */
   C.yellow = '#B45309'; ACC.rule = ACC.chapter = '#D97706';       // chữ vàng trên nền sáng quá nhạt
   ACC.compare = C.purple; ACC.recap = C.green;
@@ -197,3 +208,4 @@
     if (tag) text(tag, L + CW, 60, 15, C.muted, 'right', 800, 290);
   };
 })();
+         
