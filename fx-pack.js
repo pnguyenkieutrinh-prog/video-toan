@@ -91,6 +91,22 @@
     });
   };
 
+  /* --- hook: s.strike = 'ước số' → gạch chéo đỏ lên cụm đó trong dòng phụ (s.sub) --- */
+  const HOOK0 = SCENES.hook;
+  SCENES.hook = (s, lt) => {
+    HOOK0(s, lt);
+    if (!s.strike || !s.sub) return;
+    const lines = s.text.split('\n'); ctx.font = `900 70px ${FONT}`;
+    const mw = Math.max(...lines.map(l => ctx.measureText(l).width)), fs = Math.min(70, 480 / mw * 70), lh = fs * 1.2;
+    const y = 470 + lines.length * lh / 2 + 56, i0 = s.sub.indexOf(s.strike); if (i0 < 0) return;
+    ctx.font = `700 26px ${FONT}`;
+    const tot = ctx.measureText(s.sub).width, k = Math.min(1, CW / tot), x0 = CX - tot * k / 2;
+    const xa = x0 + ctx.measureText(s.sub.slice(0, i0)).width * k - 4, xb = xa + ctx.measureText(s.strike).width * k + 8;
+    const p = clamp((lt - 1.4) / .35); if (p <= 0) return;
+    ctx.save(); ctx.strokeStyle = C.red; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(xa, y + 14); ctx.lineTo(xa + (xb - xa) * p, y + 14 - 28 * p); ctx.stroke(); ctx.restore();
+  };
+
   /* --- gạch chéo đỏ trên dòng có chữ "(Loại)" (cảnh steps) --- */
   const STEPS0 = SCENES.steps;
   SCENES.steps = (s, lt) => {
