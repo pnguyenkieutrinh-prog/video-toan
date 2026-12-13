@@ -31,9 +31,10 @@ window.VIDEO = {
 
     { type: 'steps', id: 'vd', step: 'A NGUYÊN · VÍ DỤ A = 2',
       lines: ['A nguyên ⇒ A ∈ {…; −2; −1; 2; 3; …}',
-              'Ví dụ A = 2 ⇔ \\sqrt{x} − 1 = 2',
+              'Ví dụ A = 2 ⇔ \\frac{2}{\\sqrt{x} − 1} = 1',
+              '⇔ \\sqrt{x} − 1 = 2',
               '⇔ \\sqrt{x} = 3 ⇔ x = 9 (TMĐK)'],
-      tts: 'A nguyên nên A chỉ nhận âm hai, âm một, hai, ba, bốn. Ví dụ A bằng hai, thì căn ích bằng ba, ích bằng chín, thỏa mãn.' },
+      tts: 'A nguyên nên A chỉ nhận âm hai, âm một, hai, ba, bốn. Ví dụ A bằng hai, thì hai chia căn ích trừ một bằng một, nên căn ích trừ một bằng hai, ích bằng chín, thỏa mãn.' },
 
     { type: 'outro', id: 'outro',
       answer: 'Với A = −1\nTìm x = ?', answerLabel: 'THỬ SỨC',
