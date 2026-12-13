@@ -41,6 +41,10 @@
   /* --- màu & thời lượng cho cảnh mới --- */
   C.yellow = '#B45309'; ACC.rule = ACC.chapter = '#D97706';       // chữ vàng trên nền sáng quá nhạt
   ACC.compare = C.purple; ACC.recap = C.green;
+  /* --- gọn nhịp: bớt đệm cuối cảnh (khung hình đứng yên) và gõ chữ nhanh gần gấp đôi --- */
+  Object.assign(PAD, { hook: .15, steps: .35, trap: .3, outro: 1 });
+  const TYPED0 = window.typed;
+  window.typed = (s, n, ...a) => TYPED0(s, Math.ceil(n * 1.8), ...a);
   PAD.compare = .8; PAD.recap = 1.2; PAD_LONG.compare = 1.2; PAD_LONG.recap = 1.6;
 
   /* --- công thức hiện theo từng phần (phân số/căn hiện trọn vẹn, mờ dần) thay vì quét cắt ngang chữ --- */
@@ -267,4 +271,4 @@
     if (tag) text(tag, L + CW, 60, 15, C.muted, 'right', 800, 290);
   };
 })();
-       
+   
