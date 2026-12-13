@@ -1,32 +1,35 @@
 window.VIDEO = {
-  meta: { day: 0, format: 'short', topic: 'toan-9-tim-x-de-p-duong', handle: 'Series rút gọn căn thức_Tập 2' },
+  meta: { day: 0, format: 'short', topic: 'toan-9-tim-x-de-p-bang-2', handle: 'Series rút gọn căn thức_Tập 3' },
   tag: 'MẸO THI VÀO 10',
-  title: 'CÂU PHỤ: TÌM x ĐỂ P > 0',
+  title: 'CÂU PHỤ: TÌM x ĐỂ P = 2',
 
   scenes: [
     { type: 'hook', id: 'hook',
-      text: 'BẪY CÂU PHỤ\nTÌM x ĐỂ P > 0', hl: 'BẪY', sub: 'Đừng nhân chéo vội!',
-      tts: 'Rút gọn xong rồi mà sang câu phụ tìm ích để pê lớn hơn không lại sai? Coi chừng sập bẫy này!' },
+      text: 'BẪY CÂU PHỤ\nTÌM x ĐỂ P = 2', hl: 'BẪY', sub: 'Coi chừng quên điều kiện ẩn phụ!',
+      tts: 'Sang câu phụ kiểu tìm ích để pê bằng hai, nhiều bạn giải ra nghiệm âm hoặc quên bình phương lại là mất điểm ngay!' },
 
-    { type: 'steps', id: 'recap', step: 'TỪ TẬP 1',
-      lines: ['Đã có: P = \\frac{4\\sqrt{x}}{x − 1}', 'ĐKXĐ: x ≥ 0, x ≠ 1'],
-      tts: 'Từ Tập một ta đã rút gọn được pê bằng bốn căn ích chia ích trừ một, với điều kiện xác định là ích lớn hơn hoặc bằng không và ích khác một.' },
+    { type: 'steps', id: 'recap', step: 'CHO P = 2',
+      lines: ['Cho P = 2 với x ≥ 0, x ≠ 1', '\\frac{4\\sqrt{x}}{x − 1} = 2'],
+      tts: 'Vẫn với biểu thức pê bằng bốn căn ích chia ích trừ một và điều kiện xác định ích lớn hơn hoặc bằng không, ích khác một. Đặt pê bằng hai rồi nhân chéo quy đồng.' },
 
-    { type: 'trap', id: 'trap', stamp: 'BẪY NHÂN CHÉO',
-      lines: ['Nhân chéo bỏ mẫu: P > 0 ⇒ 4\\sqrt{x} > 0', '⇒ x > 0 ✗ (thiếu dấu của mẫu!)', 'Thử x = \\frac{1}{4}: P = −\\frac{8}{3} < 0'],
-      tts: 'Nhiều bạn vội nhân chéo khử mẫu hoặc quên mất tử số đang chứa căn. Với phân thức, muốn xét dấu nhanh hãy nhìn dấu của tử trước.' },
+    { type: 'steps', id: 'dat-an', step: 'MẸO: ĐẶT ẨN PHỤ',
+      lines: ['Đặt t = \\sqrt{x} (t ≥ 0, t ≠ 1)', 'x = t²'],
+      tts: 'Mẹo cho đỡ rối mắt, đặt tê bằng căn ích, nhớ kèm điều kiện tê lớn hơn hoặc bằng không và tê khác một. Lúc này ích bằng tê bình phương.' },
 
-    { type: 'steps', id: 'sign', step: 'XÉT DẤU TỬ TRƯỚC',
-      lines: ['Tử: 4\\sqrt{x} > 0 (khi x > 0)', 'P > 0 ⇔ mẫu x − 1 > 0', '⇔ x > 1'],
-      tts: 'Với ích lớn hơn không và ích khác một, tử số bốn căn ích luôn dương. Để pê lớn hơn không thì mẫu số ích trừ một cũng phải lớn hơn không, suy ra ích lớn hơn một.' },
+    { type: 'steps', id: 'giai', step: 'GIẢI PHƯƠNG TRÌNH',
+      lines: ['\\frac{4t}{t² − 1} = 2', 't² − 2t − 1 = 0', 't = 1 + \\sqrt{2} hoặc t = 1 − \\sqrt{2}'],
+      tts: 'Thay vào ta được bốn tê chia tê bình trừ một bằng hai, rút gọn thành phương trình bậc hai, tê bình trừ hai tê trừ một bằng không. Giải ra hai nghiệm, tê bằng một cộng căn hai và tê bằng một trừ căn hai.' },
 
-    { type: 'steps', id: 'conclude', step: 'ĐỐI CHIẾU ĐKXĐ',
-      lines: ['Kết luận: x > 1 (thỏa ĐKXĐ)', 'Thử x = 4 → P = \\frac{8}{3} > 0 ✓'],
-      tts: 'Đối chiếu với điều kiện ích lớn hơn hoặc bằng không và ích khác một, ta nhận ích lớn hơn một. Thử lấy ích bằng bốn lớn hơn một thì pê bằng tám phần ba lớn hơn không, chuẩn luôn!' },
+    { type: 'steps', id: 'loai', step: 'BẪY: LOẠI NGHIỆM ÂM',
+      lines: ['t ≥ 0 ⇒ loại t = 1 − \\sqrt{2} (< 0)',
+              'Nhận t = 1 + \\sqrt{2}',
+              'x = (1 + \\sqrt{2})² = 3 + 2\\sqrt{2}',
+              'Thỏa ĐKXĐ ✓'],
+      tts: 'Vì tê lớn hơn hoặc bằng không nên ta loại nghiệm âm, chỉ nhận tê bằng một cộng căn hai. Bình phương lên để tìm ích, được ích bằng một cộng căn hai, bình phương, bằng ba cộng hai căn hai, thỏa mãn điều kiện!' },
 
     { type: 'outro', id: 'outro',
-      answer: 'Tìm x để P < 0?', answerLabel: 'THỬ SỨC',
+      answer: 'Tìm x để P = 0?', answerLabel: 'THỬ SỨC',
       cta: 'COMMENT ĐÁP ÁN', follow: 'Lưu video để ôn nhé',
-      tts: 'Nếu đề đổi thành tìm ích để pê nhỏ hơn không, với ích lớn hơn không, ích khác một, bạn ra khoảng nào? Bình luận đáp án và lưu lại ôn nhé!' }
+      tts: 'Nếu đề đổi thành tìm ích để pê bằng không, bạn ra đáp án nào? Lưu video lại ôn và bình luận đáp án bên dưới nhé!' }
   ]
 };
