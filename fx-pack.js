@@ -20,6 +20,24 @@
     return T0(s, x, y, size, color, align, weight, maxW);
   };
 
+  /* --- parseM sửa lỗi: dấu { } thường (ký hiệu tập hợp {0; 4; 9}) không được cắt ngang dòng công thức --- */
+  window.parseM = src => {
+    let i = 0;
+    function seq() {
+      const out = []; let buf = '', pd = 0;
+      const flush = () => { if (buf) { out.push({ k: 't', s: buf }); buf = ''; } };
+      while (i < src.length) {
+        if (src[i] === '{') pd++; else if (src[i] === '}') { if (pd > 0) pd--; else break; }
+        if (src.startsWith('\\frac', i)) { flush(); i += 5; const a = grp(), b = grp(); out.push({ k: 'f', a, b }); continue; }
+        if (src.startsWith('\\sqrt', i)) { flush(); i += 5; out.push({ k: 'r', a: grp() }); continue; }
+        buf += src[i++];
+      }
+      flush(); return out;
+    }
+    function grp() { if (src[i] === '{') { i++; const r = seq(); i++; return r; } return []; }
+    return seq();
+  };
+
   /* --- màu & thời lượng cho cảnh mới --- */
   C.yellow = '#B45309'; ACC.rule = ACC.chapter = '#D97706';       // chữ vàng trên nền sáng quá nhạt
   ACC.compare = C.purple; ACC.recap = C.green;
@@ -71,6 +89,31 @@
       const rr = mathRow(it, 24, 800, CW - 110); mathDrawRow(rr, L + 70 + rr.w / 2, my, C.text);
       ctx.restore();
     });
+  };
+
+  /* --- gạch chéo đỏ trên dòng có chữ "(Loại)" (cảnh steps) --- */
+  const STEPS0 = SCENES.steps;
+  SCENES.steps = (s, lt) => {
+    STEPS0(s, lt);
+    const n = s.lines.length, py = 180, span = Math.max(1, s.dur * .55);
+    const rows = s.lines.map(l => mathRow(l, 25, 800, CW - 90)), lhs = rows.map(r => Math.max(62, r.up + r.dn + 22));
+    let cum = 0;
+    s.lines.forEach((ln, i) => {
+      const lh = lhs[i], y = py + 14 + cum + lh / 2; cum += lh;
+      if (!/\(Loại\)/.test(ln)) return;
+      const p = clamp((lt - (.5 + i * span / n + .9)) / .35); if (p <= 0) return;
+      const x0 = L + 58, x1 = L + 66 + rows[i].w, yb = y + lh / 2 - 12, yt = y - lh / 2 + 12;
+      ctx.save(); ctx.strokeStyle = C.red; ctx.lineWidth = 5; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(x0, yb); ctx.lineTo(x0 + (x1 - x0) * p, yb + (yt - yb) * p); ctx.stroke(); ctx.restore();
+    });
+  };
+
+  /* --- thẻ "trap" tông cam (s.tone: 'orange') cho cảnh LƯU Ý, đỡ hù học sinh hơn màn đỏ --- */
+  const TRAP0 = SCENES.trap;
+  SCENES.trap = (s, lt) => {
+    if (s.tone !== 'orange') return TRAP0(s, lt);
+    const keep = C.red; C.red = '#EA580C';
+    try { TRAP0(s, lt); } finally { C.red = keep; }
   };
 
   /* --- camera: mỗi cảnh phóng nhẹ 2.5% quanh tâm (vẫn là hàm thuần của t) --- */
@@ -208,4 +251,4 @@
     if (tag) text(tag, L + CW, 60, 15, C.muted, 'right', 800, 290);
   };
 })();
-         
+                      
