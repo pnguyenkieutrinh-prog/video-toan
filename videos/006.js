@@ -1,39 +1,40 @@
 window.VIDEO = {
-  meta: { day: 0, format: 'short', topic: 'toan-9-tim-x-de-p-bang-2', handle: 'Series rút gọn căn thức_Tập 3' },
+  meta: { day: 0, format: 'short', topic: 'toan-9-tim-x-nguyen-de-a-nguyen', handle: 'Series rút gọn căn thức_Tập 4' },
   tag: 'MẸO THI VÀO 10',
-  title: 'CÂU PHỤ: TÌM x ĐỂ P = 2',
+  title: 'CÂU PHỤ: x NGUYÊN ĐỂ A NGUYÊN',
 
   scenes: [
     { type: 'hook', id: 'hook',
-      text: 'BẪY CÂU PHỤ\nTÌM x ĐỂ P = 2', hl: 'BẪY', sub: 'Nghiệm âm, quên bình phương là mất điểm!',
-      tts: 'Sang câu phụ tìm ích để pê bằng hai, nhiều bạn giải ra nghiệm âm hoặc quên bình phương tìm ích là mất điểm ngay!' },
+      text: 'BẪY CÂU PHỤ\nBIỂU THỨC NGUYÊN', hl: 'NGUYÊN', sub: 'Đọc thiếu 2 chữ "số nguyên" là sai cả bài!',
+      tts: 'Gặp câu phụ tìm ích để biểu thức nhận giá trị nguyên, đọc thiếu đúng hai chữ số nguyên là làm sai cả bài ngay!' },
 
-    { type: 'steps', id: 'recap', step: 'CHO P = 2',
-      lines: ['Cho P = 2 (x ≥ 0, x ≠ 1)', '\\frac{4\\sqrt{x}}{x − 1} = 2'],
-      tts: 'Với biểu thức đã rút gọn pê bằng bốn căn ích chia ích trừ một và điều kiện xác định ích lớn hơn hoặc bằng không, ích khác một. Ta đặt pê bằng hai rồi nhân chéo quy đồng.' },
+    { type: 'steps', id: 'recap', step: 'ĐỀ BÀI',
+      lines: ['Cho A = \\frac{\\sqrt{x} + 1}{\\sqrt{x} − 1} (x ≥ 0, x ≠ 1)', 'Tìm x nguyên để A nguyên'],
+      tts: 'Cho biểu thức đã rút gọn A bằng căn ích cộng một chia căn ích trừ một, với điều kiện ích lớn hơn hoặc bằng không, ích khác một. Đề hỏi: tìm số nguyên ích để A nhận giá trị nguyên.' },
 
-    { type: 'steps', id: 'dat-an', step: 'ĐẶT ẨN PHỤ',
-      lines: ['Đặt ẩn phụ: t = \\sqrt{x}', 'ĐK: t ≥ 0, t ≠ 1', '⇒ x = t²'],
-      tts: 'Đặt ẩn phụ tê bằng căn ích. Vì ích lớn hơn hoặc bằng không và ích khác một nên điều kiện của tê là tê lớn hơn hoặc bằng không và tê khác một. Khi đó ích bằng tê bình phương.' },
+    { type: 'steps', id: 'tach', step: 'MẸO: TÁCH PHẦN NGUYÊN',
+      lines: ['A = \\frac{(\\sqrt{x} − 1) + 2}{\\sqrt{x} − 1}',
+              '= 1 + \\frac{2}{\\sqrt{x} − 1}',
+              'x nguyên: A nguyên ⇔ \\sqrt{x} − 1 ∈ Ư(2)'],
+      tts: 'Mẹo làm chuẩn SGK, tách phần nguyên bằng cách chia tử cho mẫu: A bằng căn ích trừ một cộng hai, chia căn ích trừ một, bằng một cộng hai chia căn ích trừ một. Khi ích nguyên, để A nguyên thì căn ích trừ một phải là ước của hai.' },
 
-    { type: 'steps', id: 'giai', step: 'GIẢI PHƯƠNG TRÌNH',
-      lines: ['\\frac{4t}{t² − 1} = 2 ⇒ 2t² − 4t − 2 = 0', '⇔ t² − 2t − 1 = 0'],
-      tts: 'Thay vào phương trình ta được bốn tê chia tê bình trừ một bằng hai. Quy đồng khử mẫu và chuyển vế, rút gọn được phương trình bậc hai: tê bình trừ hai tê trừ một bằng không.' },
-
-    { type: 'steps', id: 'doi-chieu', step: 'ĐỐI CHIẾU ĐK · LOẠI NGHIỆM ÂM',
-      lines: ['t = 1 + \\sqrt{2} (Nhận)',
-              't = 1 − \\sqrt{2} < 0 (Loại)',
-              '⇒ \\sqrt{x} = 1 + \\sqrt{2}'],
-      tts: 'Giải phương trình này được hai nghiệm, tê bằng một cộng căn hai và tê bằng một trừ căn hai. Đối chiếu điều kiện tê lớn hơn hoặc bằng không, tê khác một: loại tê bằng một trừ căn hai nhỏ hơn không, nhận tê bằng một cộng căn hai.' },
+    { type: 'steps', id: 'uoc', step: 'XÉT TỪNG ƯỚC · LOẠI NGHIỆM ÂM',
+      lines: ['Ư(2) = {−2; −1; 1; 2}',
+              '\\sqrt{x} − 1 = −2 ⇒ \\sqrt{x} = −1 (Loại)',
+              '\\sqrt{x} − 1 ∈ {−1; 1; 2} ⇒ \\sqrt{x} ∈ {0; 2; 3}'],
+      tts: 'Tập ước của hai gồm âm hai, âm một, một và hai. Lần lượt cho căn ích trừ một bằng âm hai, âm một, một, hai: loại trường hợp căn ích bằng âm một nhỏ hơn không, nhận căn ích thuộc tập không, hai, ba.' },
 
     { type: 'steps', id: 'ket-luan', step: 'KẾT LUẬN',
-      lines: ['Bình phương hai vế:',
-              'x = (1 + \\sqrt{2})² = 3 + 2\\sqrt{2} (TMĐK)'],
-      tts: 'Bình phương hai vế ta tìm được ích bằng một cộng căn hai bình phương, bằng ba cộng hai căn hai, thỏa mãn điều kiện xác định.' },
+      lines: ['Bình phương: x ∈ {0; 4; 9} (TMĐK)', 'Vậy x ∈ {0; 4; 9}'],
+      tts: 'Bình phương lên được ích thuộc tập không, bốn, chín. Cả ba giá trị đều nguyên và thỏa mãn điều kiện ích lớn hơn hoặc bằng không, ích khác một.' },
+
+    { type: 'trap', id: 'luu-y', stamp: 'LƯU Ý',
+      lines: ['Nếu đề KHÔNG cho x nguyên', '⇒ không được dùng ước số!', 'Phải chặn khoảng của A'],
+      tts: 'Lưu ý: nếu đề bỏ chữ số nguyên ích thì không được dùng ước số mà phải chặn khoảng của A!' },
 
     { type: 'outro', id: 'outro',
-      answer: 'Tìm x để P = 0?', answerLabel: 'THỬ SỨC',
+      answer: 'Tại x = 4, A = ?', answerLabel: 'THỬ SỨC',
       cta: 'COMMENT ĐÁP ÁN', follow: 'Lưu video để ôn nhé',
-      tts: 'Đổi thành pê bằng không, bạn ra ích bằng mấy? Comment đáp án nhé!' }
+      tts: 'Thử thay ích bằng bốn, A bằng mấy? Comment nhé!' }
   ]
 };
