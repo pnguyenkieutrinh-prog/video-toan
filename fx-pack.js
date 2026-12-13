@@ -94,8 +94,8 @@
   /* --- gạch chéo đỏ trên dòng có chữ "(Loại)" (cảnh steps) --- */
   const STEPS0 = SCENES.steps;
   SCENES.steps = (s, lt) => {
-    STEPS0(s, lt);
-    const n = s.lines.length, py = 180, span = Math.max(1, s.dur * .55);
+    STEPS0(Object.assign({}, s, { dur: s.dur * (.8 / .55) }), lt);   // template tính nhịp hiện dòng = dur*.55 → kéo giãn thành dur*.8, bớt đứng hình
+    const n = s.lines.length, py = 180, span = Math.max(1, s.dur * .8);
     const rows = s.lines.map(l => mathRow(l, 25, 800, CW - 90)), lhs = rows.map(r => Math.max(62, r.up + r.dn + 22));
     let cum = 0;
     s.lines.forEach((ln, i) => {
@@ -145,7 +145,7 @@
       P.wr = -1.9 + Math.sin(lt * 4) * .12; P.lx = .8; P.ly = -(.9 - c * .35); P.hop = -nod(lt - (.5 + c * span / n));
       if (lt >= s.dur * .8) { P.mood = 'cheer'; P.wl = 2.2; P.hop = -nod(lt - s.dur * .8, 14); }
     } else if (ty === 'steps') {
-      const n = s.lines.length, span = Math.max(1, s.dur * .55), c = Math.max(0, stepIdx(n, lt, .5, span));
+      const n = s.lines.length, span = Math.max(1, s.dur * .8), c = Math.max(0, stepIdx(n, lt, .5, span));
       P.wr = -1.9 + Math.sin(lt * 4) * .12; P.lx = .7; P.ly = -(1 - c * .12); P.hop = -nod(lt - (.5 + c * span / n));
       if (c === n - 1 && lt > .5 + (n - 1) * span / n + .6) { P.mood = 'cheer'; P.wl = 2.2; }
     } else if (ty === 'trap') { P.mood = 'scared'; P.wr = -1; P.wl = 1; P.tilt = Math.sin(lt * 40) * .05; }
@@ -251,4 +251,4 @@
     if (tag) text(tag, L + CW, 60, 15, C.muted, 'right', 800, 290);
   };
 })();
-                      
+       
