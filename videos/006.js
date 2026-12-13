@@ -30,7 +30,7 @@ window.VIDEO = {
 
     { type: 'trap', id: 'luu-y', stamp: 'LƯU Ý', tone: 'orange',
       lines: ['Nếu đề KHÔNG cho x nguyên', '⇒ không được dùng ước số!', 'Phải chặn khoảng của A'],
-      tts: 'Lưu ý: nếu đề bỏ chữ số nguyên ích thì không được dùng ước số mà phải chặn khoảng của A!' },
+      tts: 'Lưu ý! Nếu đề không cho ích nguyên, thì không được dùng ước số. Mà phải chặn khoảng của A.' },
 
     { type: 'outro', id: 'outro',
       answer: 'Tại x = 4, A = ?', answerLabel: 'THỬ SỨC',
