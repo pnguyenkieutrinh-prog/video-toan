@@ -28,7 +28,7 @@ window.VIDEO = {
       lines: ['Bình phương: x ∈ {0; 4; 9} (TMĐK)', 'Vậy x ∈ {0; 4; 9}'],
       tts: 'Bình phương lên được ích thuộc tập không, bốn, chín. Cả ba giá trị đều nguyên và thỏa mãn điều kiện ích lớn hơn hoặc bằng không, ích khác một.' },
 
-    { type: 'trap', id: 'luu-y', stamp: 'LƯU Ý',
+    { type: 'trap', id: 'luu-y', stamp: 'LƯU Ý', tone: 'orange',
       lines: ['Nếu đề KHÔNG cho x nguyên', '⇒ không được dùng ước số!', 'Phải chặn khoảng của A'],
       tts: 'Lưu ý: nếu đề bỏ chữ số nguyên ích thì không được dùng ước số mà phải chặn khoảng của A!' },
 
