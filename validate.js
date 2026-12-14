@@ -5,10 +5,10 @@ const { loadVideo, collect } = require('./lib');
 const TYPES = {
   hook: ['text'], problem: ['expr', 'question', 'options', 'correct'], rule: ['title', 'items', 'apply'],
   trap: ['lines'], steps: ['lines'], outro: ['answer', 'cta'], chapter: ['num', 'title'],
-  compare: ['left', 'right'], recap: ['items']
+  compare: ['left', 'right'], recap: ['items'], table: ['x', 'y', 'order'], graph: ['fn', 'x', 'y']
 };
-const PAD = { hook: .25, chapter: .3, problem: 2.2, rule: .6, trap: .5, steps: .8, outro: 1.6, compare: .8, recap: 1.2 };
-const PAD_LONG = { hook: .5, chapter: .5, problem: 3.2, rule: 1, trap: .8, steps: 1.4, outro: 2, compare: 1.2, recap: 1.6 };
+const PAD = { hook: .25, chapter: .3, problem: 2.2, rule: .6, trap: .5, steps: .8, outro: 1.6, compare: .8, recap: 1.2, table: .6, graph: .8 };
+const PAD_LONG = { hook: .5, chapter: .5, problem: 3.2, rule: 1, trap: .8, steps: 1.4, outro: 2, compare: 1.2, recap: 1.6, table: 1, graph: 1.2 };
 const BAD_TTS = /[\^²³₀-₉∫√∈≈⇒→−=\/·×÷π∞≤≥≠∑*_{}<>|\\]/;
 
 let bad = 0;
@@ -46,8 +46,8 @@ for (const f of collect(process.argv.slice(2))) {
     } catch (e) { err.push(`${w}: plot.fn lỗi: ${e.message}`); }
   });
   if (V.scenes[0].type !== 'hook') warn.push('cảnh đầu nên là hook');
-  const [lo, hi] = long ? [240, 420] : [22, 40];
-  if (est < lo || est > hi) warn.push(`độ dài ước tính ${est.toFixed(0)}s (mục tiêu ${long ? '4-7 phút' : '~30s'})`);
+  const [lo, hi] = long ? [240, 420] : (V.meta && V.meta.target) || [22, 75];
+  if (est < lo || est > hi) warn.push(`độ dài ước tính ${est.toFixed(0)}s (mục tiêu ${long ? '4-7 phút' : lo + '-' + hi + 's'})`);
   const name = path.basename(f);
   err.forEach(m => console.error(`✗ ${name}: ${m}`));
   warn.forEach(m => console.warn(`! ${name}: ${m}`));
