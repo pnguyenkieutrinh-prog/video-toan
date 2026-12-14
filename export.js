@@ -2,10 +2,12 @@ const puppeteer = require('puppeteer');
 const { spawn, spawnSync } = require('child_process');
 const { pathToFileURL } = require('url');
 const path = require('path'), fs = require('fs');
-const { collect } = require('./lib');
+const { collect, loadVideo } = require('./lib');
 
 const FPS = +process.env.FPS || 30;
-const TEMPLATE = path.resolve(__dirname, 'template.html');
+// Template mặc định: "Vở học sinh giỏi". Video cũ muốn giữ giao diện cũ: thêm meta.template: 'template.html'
+// (hoặc chạy TEMPLATE=template.html node export.js ...)
+const DEFAULT_TEMPLATE = process.env.TEMPLATE || 'template-vo.html';
 const BGM = path.resolve(__dirname, 'assets/bgm.mp3');       // tùy chọn: nhạc nền, tự nhận nếu có
 const NOAUDIO = process.env.NOAUDIO === '1';
 
@@ -44,6 +46,8 @@ async function renderOne(browser, file) {
     timing = JSON.parse(fs.readFileSync(tfile, 'utf8'));
   }
 
+  const V0 = loadVideo(file), TEMPLATE = path.resolve(__dirname, (V0.meta && V0.meta.template) || DEFAULT_TEMPLATE);
+  console.log(`${name}: template ${path.basename(TEMPLATE)}`);
   const page = await browser.newPage();
   page.on('pageerror', e => { throw e; });
   const rel = path.relative(__dirname, path.resolve(file)).split(path.sep).join('/');
