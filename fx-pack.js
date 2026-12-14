@@ -99,6 +99,13 @@
   const HOOK0 = SCENES.hook;
   SCENES.hook = (s, lt) => {
     HOOK0(s, lt);
+    if (s.badge) {                                   // nhãn pill kiểu "TẬP 8/8 · FINALE" ở đầu hook
+      const a = clamp((lt - .15) / .35), sc = .6 + .4 * ease(a);
+      ctx.save(); ctx.globalAlpha *= a; ctx.translate(CX, 118); ctx.scale(sc, sc);
+      ctx.font = `900 24px ${FONT}`; const w = ctx.measureText(s.badge).width + 44;
+      box(-w / 2, -22, w, 44, C.red, null, 0, 22);
+      text(s.badge, 0, 1, 24, '#fff', 'center', 900); ctx.restore();
+    }
     if (!s.strike || !s.sub) return;
     const lines = s.text.split('\n'); ctx.font = `900 70px ${FONT}`;
     const mw = Math.max(...lines.map(l => ctx.measureText(l).width)), fs = Math.min(70, 480 / mw * 70), lh = fs * 1.2;
@@ -271,4 +278,4 @@
     if (tag) text(tag, L + CW, 60, 15, C.muted, 'right', 800, 290);
   };
 })();
-   
+                                                 
