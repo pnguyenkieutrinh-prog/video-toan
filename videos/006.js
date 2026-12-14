@@ -1,39 +1,40 @@
 window.VIDEO = {
-  meta: { day: 0, format: 'short', topic: 'toan-9-so-sanh-p-voi-so-dkxd', handle: 'Series rút gọn căn thức_Tập 7' },
+  meta: { day: 0, format: 'short', topic: 'toan-9-gtln-mau-so-nghich-dao', handle: 'Series rút gọn căn thức_Tập 8' },
   tag: 'MẸO THI VÀO 10',
-  title: 'CÂU PHỤ: TÌM x ĐỂ P < 1/2',
+  title: 'CÂU PHỤ: TÌM GTLN CỦA P',
 
   scenes: [
     { type: 'hook', id: 'hook',
-      text: 'BẪY CÂU PHỤ\nQUÊN ĐKXĐ', hl: 'ĐKXĐ', sub: 'Tìm x để P < 1/2, đừng quên kết hợp ĐKXĐ!',
-      tts: 'Gặp câu phụ tìm ích để pê nhỏ hơn một phần hai, nhiều bạn nhân chéo xong quên ngay điều kiện ban đầu là mất nửa số điểm!' },
+      text: 'TẬP CUỐI\nTÌM GIÁ TRỊ LỚN NHẤT', hl: 'LỚN NHẤT', sub: 'Đừng đảo ngược chiều bất đẳng thức!', badge: 'TẬP 8/8 · FINALE',
+      tts: 'Tập cuối chốt series rút gọn căn thức! Gặp câu hỏi tìm giá trị lớn nhất của pê, nhiều bạn đánh giá ngược chiều dấu là mất sạch điểm!' },
 
     { type: 'steps', id: 'de', step: 'ĐỀ BÀI',
-      lines: ['Cho P = \\frac{\\sqrt{x} + 1}{\\sqrt{x} + 3} (x ≥ 0)',
-              'Tìm x để P < \\frac{1}{2}',
-              'Nguyên tắc: Chuyển vế → Quy đồng'],
-      tts: 'Cho pê bằng căn ích cộng một chia căn ích cộng ba, với ích lớn hơn hoặc bằng không, tìm ích để pê nhỏ hơn một phần hai. Nguyên tắc chuẩn: chuyển vế rồi quy đồng.' },
+      lines: ['Cho P = \\frac{6}{\\sqrt{x} + 2} (x ≥ 0)',
+              'Tìm GTLN của P',
+              'Mẹo: P lớn nhất ⇔ mẫu nhỏ nhất!'],
+      tts: 'Cho pê bằng sáu chia căn ích cộng hai, với ích lớn hơn hoặc bằng không, tìm giá trị lớn nhất của pê. Tư duy ngược cực dễ nhớ: tử dương không đổi, muốn phân số lớn nhất thì mẫu phải nhỏ nhất!' },
 
-    { type: 'steps', id: 'quy-dong', step: 'BƯỚC 1–2: CHUYỂN VẾ, QUY ĐỒNG',
-      lines: ['\\frac{\\sqrt{x} + 1}{\\sqrt{x} + 3} − \\frac{1}{2} < 0',
-              '\\frac{2(\\sqrt{x} + 1) − (\\sqrt{x} + 3)}{2(\\sqrt{x} + 3)} < 0',
-              '⇔ \\frac{\\sqrt{x} − 1}{2(\\sqrt{x} + 3)} < 0'],
-      tts: 'Chuyển vế, quy đồng mẫu chung hai nhân căn ích cộng ba, rút gọn tử, được căn ích trừ một chia hai nhân căn ích cộng ba, nhỏ hơn không.' },
+    { type: 'steps', id: 'nghich-dao', step: 'BƯỚC 1–2: ĐÁNH GIÁ MẪU, NGHỊCH ĐẢO',
+      lines: ['Vì x ≥ 0 ⇒ \\sqrt{x} ≥ 0',
+              '⇒ \\sqrt{x} + 2 ≥ 2 > 0',
+              'Nghịch đảo (đổi chiều):',
+              '\\frac{1}{\\sqrt{x} + 2} ≤ \\frac{1}{2}'],
+      tts: 'Vì ích lớn hơn hoặc bằng không, nên căn ích lớn hơn hoặc bằng không, cộng thêm hai, mẫu số lớn hơn hoặc bằng hai, và dương. Khi nghịch đảo hai vế dương, dấu bất đẳng thức đổi chiều: một chia căn ích cộng hai, nhỏ hơn hoặc bằng một phần hai.' },
 
-    { type: 'steps', id: 'mau', step: 'BƯỚC 3: XÉT DẤU MẪU SỐ',
-      lines: ['Vì x ≥ 0 ⇒ 2(\\sqrt{x} + 3) > 0',
-              '⇒ \\sqrt{x} − 1 < 0'],
-      tts: 'Đến đây đừng vội bỏ mẫu, vì ích lớn hơn hoặc bằng không nên mẫu luôn dương, suy ra tử căn ích trừ một phải nhỏ hơn không.' },
+    { type: 'steps', id: 'nhan', step: 'BƯỚC 3: NHÂN TỬ · TÌM DẤU "="',
+      lines: ['Nhân hai vế với 6 > 0:',
+              'P = \\frac{6}{\\sqrt{x} + 2} ≤ 3',
+              'Dấu "=" xảy ra ⇔ \\sqrt{x} = 0',
+              '⇔ x = 0 (TMĐK)'],
+      tts: 'Nhân cả hai vế với số dương sáu, ta có pê nhỏ hơn hoặc bằng ba. Dấu bằng xảy ra khi và chỉ khi căn ích bằng không, tương đương ích bằng không, thỏa mãn điều kiện.' },
 
-    { type: 'steps', id: 'ket', step: 'BƯỚC 4: KẾT HỢP ĐKXĐ',
-      lines: ['\\sqrt{x} < 1 ⇔ x < 1',
-              'Kết hợp ĐKXĐ x ≥ 0:',
-              'Kết luận: 0 ≤ x < 1'],
-      tts: 'Giải ra căn ích nhỏ hơn một, bình phương được ích nhỏ hơn một. Chỗ dễ mất điểm nhất, phải kết hợp điều kiện ích lớn hơn hoặc bằng không, được không nhỏ hơn hoặc bằng ích nhỏ hơn một!' },
+    { type: 'steps', id: 'ket-luan', step: 'KẾT LUẬN',
+      lines: ['max P = 3 khi x = 0', 'Trọn bộ 8 tập Rút gọn căn thức!'],
+      tts: 'Vậy giá trị lớn nhất của pê bằng ba, khi ích bằng không. Thế là chúng ta đã đi trọn tám tập series rút gọn căn thức, từ cơ bản đến nâng cao rồi!' },
 
     { type: 'outro', id: 'outro',
-      answer: 'Tìm x để P > \\frac{2}{3} ?', answerLabel: 'THỬ SỨC',
-      cta: 'COMMENT ĐÁP ÁN', follow: 'Lưu video để ôn · Follow xem tập sau',
-      tts: 'Nếu đề hỏi pê lớn hơn hai phần ba, đáp án là gì? Lưu video và comment nhé!' }
+      answer: 'P = \\frac{10}{\\sqrt{x} + 2}, max P = ?', answerLabel: 'THỬ SỨC CÂU CHỐT',
+      cta: 'COMMENT CHỦ ĐỀ MỚI', follow: 'Lưu playlist để ôn thi vào 10',
+      tts: 'Thử sức câu chốt: đổi tử số thành mười, giá trị lớn nhất của pê bằng mấy? Lưu trọn playlist để ôn thi vào mười, và comment chủ đề tiếp theo bạn muốn xem nhé!' }
   ]
 };
