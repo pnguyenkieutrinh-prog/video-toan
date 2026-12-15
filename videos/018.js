@@ -32,7 +32,7 @@ window.VIDEO = {
       other: 1, otherLabel: 'Có =',
       dim: false,
       apply: "Đề này: cần Δ' > 0",
-      tts: 'Mẹo nhớ, hai nghiệm phân biệt thì đen ta dương, có hai nghiệm thì đen ta không âm. Có nghiệm rồi mới dùng Vi-ét.'
+      tts: 'Mẹo nhớ, hai nghiệm phân biệt thì đen ta phẩy dương, có hai nghiệm thì đen ta phẩy không âm. Có nghiệm rồi mới dùng Vi-ét.'
     },
     {
       type: 'steps',
@@ -56,6 +56,7 @@ window.VIDEO = {
     {
       type: 'steps',
       step: 'THỬ LẠI',
+      pad: 1.2,                     // giữ thêm ở bước ra nghiệm để người xem kịp nhẩm theo
       lines: ['m = 2:  x^2 - 6x + 8 = 0', 'x_1 = 2 ;  x_2 = 4  ⇒  2 + 4 = 6'],
       tts: 'Thử lại, m bằng hai, nghiệm là hai và bốn, tổng đúng bằng sáu!'
     },
@@ -63,7 +64,7 @@ window.VIDEO = {
       type: 'recap',
       heading: 'Nhớ nhé!',
       items: ["Xét Δ' trước", 'Rồi mới dùng Vi-ét', 'Thử lại đáp số'],
-      tts: 'Nhớ nhé, xét đen ta trước, rồi mới dùng Vi-ét, cuối cùng thử lại.'
+      tts: 'Nhớ nhé, xét đen ta phẩy trước, rồi mới dùng Vi-ét, cuối cùng thử lại.'
     },
     {
       type: 'outro',

@@ -46,7 +46,7 @@ window.VIDEO = {
       left: { title: "Tính Δ' (dài)", lines: ["Δ' = 16 - 15 = 1", 'x = \\frac{4 ± 1}{5}'] },
       right: { title: '✓ Nhẩm 3 giây', lines: ['5 - 8 + 3 = 0', 'x = 1 ; \\frac{3}{5}'] },
       size: 28,
-      tts: 'Cùng đáp số, nhưng nhẩm nhanh hơn tính đen ta nhiều!'
+      tts: 'Cùng đáp số, nhưng nhẩm nhanh hơn tính đen ta phẩy nhiều!'
     },
     {
       type: 'trap',
