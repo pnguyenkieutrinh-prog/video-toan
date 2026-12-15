@@ -5,9 +5,10 @@ const { loadVideo, collect } = require('./lib');
 const TYPES = {
   hook: ['text'], problem: ['expr', 'question', 'options', 'correct'], rule: ['title', 'items', 'apply'],
   trap: ['lines'], steps: ['lines'], outro: ['answer', 'cta'], chapter: ['num', 'title'],
-  compare: ['left', 'right'], recap: ['items'], table: ['x', 'y', 'order'], graph: ['fn', 'x', 'y']
+  compare: ['left', 'right'], recap: ['items'], table: ['x', 'y', 'order'], graph: ['fn', 'x', 'y'],
+  signs: ['title', 'items'], geo: ['fig', 'ops']
 };
-const PAD = { hook: .25, chapter: .3, problem: 2.2, rule: .6, trap: .5, steps: .8, outro: 1.6, compare: .8, recap: 1.2, table: .6, graph: .8 };
+const PAD = { hook: .25, chapter: .3, problem: 2.2, rule: .6, trap: .5, steps: .8, outro: 1.6, compare: .8, recap: 1.2, table: .6, graph: .8, signs: .8, geo: .7 };
 const PAD_LONG = { hook: .5, chapter: .5, problem: 3.2, rule: 1, trap: .8, steps: 1.4, outro: 2, compare: 1.2, recap: 1.6, table: 1, graph: 1.2 };
 const BAD_TTS = /[\^²³₀-₉∫√∈≈⇒→−=\/·×÷π∞≤≥≠∑*_{}<>|\\]/;
 
@@ -42,6 +43,14 @@ for (const f of collect(process.argv.slice(2))) {
     if (s.type === 'rule' && s.items) {
       if (s.items.length > 5) err.push(`${w}: tối đa 5 items`);
       [s.pick, s.other].forEach(k => { if (k != null && !(k in s.items)) err.push(`${w}: pick/other ngoài phạm vi items`); });
+    }
+    if (s.type === 'geo') {                                       // hình: tên điểm trong ops phải có trong figs
+      const F = (V.figs || {})[s.fig];
+      if (!F) err.push(`${w}: không có hình "${s.fig}" trong figs`);
+      else {
+        (s.ops || []).forEach(o => [...String(o[2])].forEach(q => { if (!(q in F.pts)) err.push(`${w}: điểm "${q}" chưa khai báo trong figs.${s.fig}`); }));
+        (s.ops || []).forEach(o => { if (!['seg', 'diag', 'edge', 'loop', 'poly', 'circle', 'right', 'ring', 'pt'].includes(o[1])) err.push(`${w}: nét vẽ "${o[1]}" không hợp lệ`); });
+      }
     }
     if (s.plot) try {
       const fn = new Function('x', 'with(Math){return (' + s.plot.fn + ')}');
