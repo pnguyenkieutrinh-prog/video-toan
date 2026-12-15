@@ -4,6 +4,7 @@ const { pathToFileURL } = require('url');
 const path = require('path'), fs = require('fs');
 const { collect, loadVideo } = require('./lib');
 const { ensureFonts } = require('./tai-font');
+let makeSfx = null; try { ({ makeSfx } = require('./sfx')); } catch { /* chưa có sfx.js thì xuất không tiếng động */ }
 
 const FPS = +process.env.FPS || 30;
 // Template mặc định: "Vở học sinh giỏi". Video cũ muốn giữ giao diện cũ: thêm meta.template: 'template.html'
@@ -18,7 +19,7 @@ function run(cmd, args) {
 }
 
 /** Ghép audio từng cảnh (đệm im lặng cho đủ độ dài cảnh) + nhạc nền nhỏ + video */
-function mux(silent, outFile, scenes, timing, total) {
+function mux(silent, outFile, scenes, timing, total, sfxFile) {
   const inputs = ['-i', silent], fc = [];
   scenes.forEach((s, i) => {
     const f = timing[i] && timing[i].file, d = s.dur.toFixed(3);
@@ -26,12 +27,14 @@ function mux(silent, outFile, scenes, timing, total) {
     else { inputs.push('-f', 'lavfi', '-t', d, '-i', 'anullsrc=r=44100:cl=mono'); fc.push(`[${i + 1}:a]atrim=0:${d}[a${i}]`); }
   });
   fc.push(scenes.map((_, i) => `[a${i}]`).join('') + `concat=n=${scenes.length}:v=0:a=1[voice]`);
-  let map = '[voice]';
+  const mixIn = ['[voice]']; let n = scenes.length + 1;
+  if (sfxFile) { inputs.push('-i', sfxFile); fc.push(`[${n++}:a]aformat=channel_layouts=mono[sfx]`); mixIn.push('[sfx]'); }
   if (fs.existsSync(BGM)) {
     inputs.push('-stream_loop', '-1', '-i', BGM);
-    fc.push(`[${scenes.length + 1}:a]volume=0.10,aformat=channel_layouts=mono,atrim=0:${total.toFixed(3)},afade=t=out:st=${(total - 1).toFixed(3)}:d=1[bgm]`);
-    fc.push('[voice][bgm]amix=inputs=2:duration=first:normalize=0[mix]'); map = '[mix]';
+    fc.push(`[${n++}:a]volume=0.10,aformat=channel_layouts=mono,atrim=0:${total.toFixed(3)},afade=t=out:st=${(total - 1).toFixed(3)}:d=1[bgm]`); mixIn.push('[bgm]');
   }
+  let map = '[voice]';
+  if (mixIn.length > 1) { fc.push(`${mixIn.join('')}amix=inputs=${mixIn.length}:duration=first:normalize=0,alimiter=limit=0.95:level=false[mix]`); map = '[mix]'; }
   run('ffmpeg', ['-y', '-loglevel', 'error', ...inputs, '-filter_complex', fc.join(';'),
     '-map', '0:v', '-map', map, '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-ac', '2', '-shortest', '-movflags', '+faststart', outFile]);
 }
@@ -62,6 +65,8 @@ async function renderOne(browser, file) {
   if (timing) await page.evaluate(tm => window.__applyTiming(tm), timing);
 
   const { D, scenes } = await page.evaluate(() => ({ D: VIDEO.duration, scenes: VIDEO.scenes.map(s => ({ t0: s.t0, dur: s.dur })) }));
+  const sfx = process.env.SFX === '0' ? [] : await page.evaluate(() => (window.__sfx ? window.__sfx() : []));
+  if (/template-vo/.test(TEMPLATE)) console.log(await page.evaluate(() => !!window.OWL) ? `${name}: ✓ cú giáo viên (owl.js)` : `${name}: ⚠️ thiếu owl.js, dùng cú vẽ tay cũ`);
   const N = Math.round(D * FPS);
   console.log(`${name}: ${D.toFixed(1)}s, ${N} frame`);
 
@@ -77,7 +82,11 @@ async function renderOne(browser, file) {
   }
   ff.stdin.end(); await done; await page.close();
 
-  if (timing) { mux(silent, outFile, scenes, timing, D); fs.unlinkSync(silent); }
+  if (timing) {
+    const sfxFile = sfx.length && makeSfx ? makeSfx(sfx, D, path.join('out', name + '.sfx.wav')) : null;
+    console.log(`\n${name}: ${sfxFile ? `✓ ${sfx.length} tiếng động` : 'không có tiếng động'}`);
+    mux(silent, outFile, scenes, timing, D, sfxFile); fs.unlinkSync(silent); if (sfxFile) fs.unlinkSync(sfxFile);
+  }
   else fs.renameSync(silent, outFile);
   console.log(`\r${name}: xong -> ${outFile}        `);
 }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Video template – Vở học sinh giỏi</title>
+<title>Video template – Vở học sinh giỏi 2.0</title>
 <style>
   html, body { margin: 0; height: 100%; background: #E9E2D0; }
   body { display: flex; justify-content: center; align-items: center; }
@@ -14,6 +14,8 @@
 <canvas id="canvas" width="1080" height="1920"></canvas>
 <!-- font nhúng sẵn (tạo bằng: node make-fonts.js): fonts/fonts.js hoặc fonts.js ở thư mục gốc. Thiếu vẫn chạy, chỉ dùng font dự phòng -->
 <script src="fonts/fonts.js" onerror="window.FONT_DATA = null"></script>
+<!-- cú giáo viên (hình + khẩu hình + khớp). Thiếu file này thì tự dùng cú vẽ tay cũ -->
+<script src="owl.js" onerror="window.OWL = null"></script>
 <script>
 /* ==========================================================================
    TEMPLATE "VỞ HỌC SINH GIỎI" – video Toán 9:16
@@ -285,6 +287,20 @@ function paper() {
     g.fillStyle = `rgba(120,95,50,${.025 + rnd(k + 7) * .045})`;
     g.fillRect(rnd(k) * W, rnd(k + 3.3) * H, 1 + rnd(k + 1.1), 1);
   }
+  g.save(); g.strokeStyle = 'rgba(31,58,147,.13)'; g.fillStyle = 'rgba(31,58,147,.13)'; g.lineWidth = 2.4; g.lineCap = g.lineJoin = 'round';   // hình vẽ nguệch ngoạc ở chân trang
+  const dd = (x, y, r, f) => { g.save(); g.translate(x, y); g.rotate(r); g.beginPath(); f(); g.stroke(); g.restore(); };
+  dd(78, 862, -.15, () => { g.moveTo(-34, 26); g.lineTo(-34, -30); g.lineTo(30, 26); g.closePath(); g.moveTo(-22, 14); g.lineTo(-22, -4); g.lineTo(-2, 14); g.closePath(); });
+  dd(190, 868, .1, () => { g.moveTo(-30, 2); g.lineTo(-20, -2); g.lineTo(-10, 24); g.lineTo(6, -24); g.lineTo(40, -24); g.moveTo(14, -8); g.lineTo(32, 16); g.moveTo(32, -8); g.lineTo(14, 16); });
+  dd(316, 858, 0, () => { g.moveTo(-46, 24); g.lineTo(46, 24); g.moveTo(0, 34); g.lineTo(0, -36); for (let k = 0; k <= 20; k++) { const x = -1 + k / 10; k ? g.lineTo(x * 34, 24 - x * x * 52) : g.moveTo(x * 34, 24 - x * x * 52); } });
+  dd(440, 866, .12, () => { g.arc(0, 0, 28, 0, 6.5); g.moveTo(0, 0); g.lineTo(24, -14); g.moveTo(2, 0); g.arc(0, 0, 2, 0, 7); });
+  g.restore();
+  g.save(); g.translate(W / 2, GROUND + 16); g.rotate(-.006); g.shadowColor = 'rgba(60,40,10,.28)'; g.shadowBlur = 14; g.shadowOffsetY = 6;                 // thước kẻ: mặt đất cho cú đứng
+  const rg = g.createLinearGradient(0, -15, 0, 19); rg.addColorStop(0, '#FFE08A'); rg.addColorStop(.5, '#FFD15C'); rg.addColorStop(1, '#F0B53A');
+  g.fillStyle = rg; g.fillRect(-W / 2 - 20, -15, W + 40, 34); g.shadowColor = 'transparent';
+  g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(-W / 2 - 20, -15, W + 40, 2);
+  g.strokeStyle = 'rgba(90,55,10,.75)'; g.fillStyle = 'rgba(90,55,10,.8)'; g.font = `700 11px ${SANS}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (let k = 0; k <= 72; k++) { const x = -W / 2 - 18 + k * 8, b = k % 5 === 0; g.lineWidth = b ? 1.5 : .9; g.beginPath(); g.moveTo(x, -14); g.lineTo(x, b ? -3 : -8); g.stroke(); if (k % 10 === 5) g.fillText(String((k - 5) / 10), x, 7); }
+  g.restore();
   const v = g.createRadialGradient(W / 2, H * .45, H * .3, W / 2, H * .5, H * .78);
   v.addColorStop(0, 'rgba(140,100,40,0)'); v.addColorStop(1, 'rgba(140,100,40,.16)');
   g.fillStyle = v; g.fillRect(0, 0, W, H);
@@ -306,6 +322,7 @@ function build(timing) {
     s.audio = a; s.t0 = t; s.dur = a + (s.pad ?? pads[s.type] ?? DEF_PAD); t += s.dur;
   });
   V.duration = t;
+  V.scenes.forEach((s, i) => { s._bot = 0; ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0); ctx.globalAlpha = 1; drawPage(i, s.dur - 1e-3); s._bot = BOT; });   // đáy nội dung -> cỡ của cú
 }
 window.__applyTiming = tm => build(tm);
 
@@ -325,9 +342,13 @@ function drawHeader(s, lt, i) {
 function drawProgress(t) {
   const V = window.VIDEO, p = t / V.duration;
   ctx.save(); ctx.lineCap = 'round';
-  ctx.strokeStyle = 'rgba(35,41,70,.13)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(L, 12); ctx.lineTo(L + CW, 12); ctx.stroke();
-  ctx.strokeStyle = C.ink; ctx.beginPath(); ctx.moveTo(L, 12); ctx.lineTo(L + CW * p, 12); ctx.stroke();
-  V.scenes.forEach(sc => { if (sc.type === 'chapter' && sc.t0 > 0) box(L + CW * sc.t0 / V.duration - 1, 7, 2, 10, C.text, null, 0, 1); });
+  ctx.strokeStyle = 'rgba(35,41,70,.13)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(L, 40); ctx.lineTo(L + CW, 40); ctx.stroke();
+  ctx.strokeStyle = C.ink; ctx.beginPath(); ctx.moveTo(L, 40); ctx.lineTo(L + CW * p, 40); ctx.stroke();
+  V.scenes.forEach((sc, k) => { if (!k) return; const x = L + CW * sc.t0 / V.duration, on = t >= sc.t0, b = on ? 1 + .9 * Math.exp(-(t - sc.t0) * 5) : 1; ctx.fillStyle = on ? C.ink : '#CFCBC0'; ctx.beginPath(); ctx.arc(x, 40, 3.6 * b, 0, 7); ctx.fill(); });
+  ctx.translate(L + CW * p, 40); ctx.rotate(-.75 + Math.sin(t * 12) * .05); ctx.lineJoin = 'round';
+  ctx.fillStyle = '#F2D6A8'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(9, -4); ctx.lineTo(9, 4); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = C.text; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(3.6, -1.6); ctx.lineTo(3.6, 1.6); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = C.amber; ctx.fillRect(9, -4, 17, 8); ctx.fillStyle = 'rgba(0,0,0,.10)'; ctx.fillRect(9, 1.5, 17, 2.5); ctx.fillStyle = '#B8C0CC'; ctx.fillRect(26, -4, 3, 8); ctx.fillStyle = '#F49AB0'; ctx.fillRect(29, -4, 5, 8);
   ctx.restore();
 }
 function stepTag(s, lt) {                                      // s.step: "BƯỚC 1"...
@@ -343,20 +364,20 @@ const SCENES = {
   hook(s, lt) {
     if (s.badge) {                                             // tem đỏ đầu video
       const a = clamp((lt - .1) / .3), sc = 1 + 1.4 * (1 - ease(a));
-      ctx.save(); ctx.globalAlpha *= a; ctx.translate(CX, 196); ctx.rotate(-.06); ctx.scale(sc, sc);
+      ctx.save(); ctx.globalAlpha *= a; ctx.translate(CX, 178); ctx.rotate(-.06); ctx.scale(sc, sc);
       const w = fit(s.badge, 24, 900, INF).w + 40;
       box(-w / 2, -24, w, 48, null, C.red, 4, 8); box(-w / 2 + 5, -19, w - 10, 38, null, rgba(C.red, .6), 1.5, 5);
       text(s.badge, 0, 1, 24, C.red, 'center', 900, INF); ctx.restore();
     }
     const lines = s.text.split('\n'), hlw = new Set((s.hl || '').split(/\s+/).filter(Boolean).map(norm));
     const maxW = Math.max(...lines.map(l => handW(l, 72)));
-    const fs = Math.min(72, 430 / maxW * 72), lh = fs * 1.18, yc = 360, y0 = yc - lines.length * lh / 2 + lh / 2;
+    const fs = Math.min(86, 432 / maxW * 72), lh = fs * 1.16, yc = (s.badge ? 232 : 150) + lines.length * lh / 2 + (3 - Math.min(3, lines.length)) * 14, y0 = yc - lines.length * lh / 2 + lh / 2;
     let k = 0;
     lines.forEach((ln, li) => {
       const ws = ln.split(' '), sp = handW(' x', fs) - handW('x', fs), wd = ws.map(w => handW(w, fs));
       let x = CX - (wd.reduce((a, b) => a + b, 0) + sp * (ws.length - 1)) / 2; const y = y0 + li * lh;
       ws.forEach((w, wi) => {
-        const a = lt - k * .22, isH = hlw.has(norm(w)), seed = k + 1; k++;
+        const a = lt + .3 - k * .17, isH = hlw.has(norm(w)), seed = k + 1; k++;
         if (a >= 0) {
           const sc = 1 + 1.6 * (1 - ease(a / .2)), jx = Math.exp(-a * 10) * 8 * Math.sin(a * 70);
           ctx.save(); ctx.translate(x + wd[wi] / 2 + jx, y); ctx.rotate(jit(seed, 5, .03)); ctx.scale(sc, sc);
@@ -369,16 +390,17 @@ const SCENES = {
         x += wd[wi] + sp;
       });
     });
-    const tEnd = k * .22;
+    const tEnd = k * .17 - .3;                                 // chữ đầu có ngay từ khung hình 0 (dùng làm ảnh bìa)
+    BOT = yc + lines.length * lh / 2 + (s.sub ? 92 : 10);
     const da = ease((lt - tEnd) / .3);                         // dấu "!!" vẽ tay
     if (da > 0) { ctx.save(); ctx.globalAlpha *= da; ctx.translate(Math.min(L + CW - 8, CX + maxW * fs / 72 / 2 + 22), y0 - lh * .62 - 10); ctx.rotate(.2); hand('!!', 0, 0, 46 * (0.6 + .4 * back((lt - tEnd) / .35)), C.red, 'center', INF); ctx.restore(); }
     if (s.sub) {
       const a = back((lt - tEnd - .1) / .45); if (a <= 0) return;
-      const sw = Math.min(CW - 20, handW(s.sub, 26) + 44), sh = 58, sy = yc + lines.length * lh / 2 + 44;
+      const sw = Math.min(CW - 10, handW(s.sub, 28) + 46), sh = 60, sy = yc + lines.length * lh / 2 + 24;
       pop(CX, sy + sh / 2, a, () => {
         sticky(CX - sw / 2, sy, sw, sh, C.stY, -.025);
         ctx.save(); ctx.translate(CX, sy + sh / 2); ctx.rotate(-.025);
-        const tw = hand(s.sub, 0, 0, 26, C.text, 'center', sw - 30);
+        const tw = hand(s.sub, 0, 0, 28, C.text, 'center', sw - 30);
         if (s.strike) {                                        // gạch chéo đỏ lên cụm sai
           const i0 = s.sub.indexOf(s.strike);
           if (i0 >= 0) {
@@ -393,7 +415,7 @@ const SCENES = {
   },
 
   chapter(s, lt) {
-    look(CX, 330);
+    look(CX, 330); BOT = 520;
     const a = back(lt / .5), num = String(s.num).padStart(2, '0');
     pop(CX, 330, a, () => {
       const w = handW(num, 150);
@@ -410,7 +432,7 @@ const SCENES = {
   problem(s, lt) {
     const rv = s.dur - .7, ts = Math.max(s.audio || 0, rv - 4), ca = back((lt - .05) / .5);
     const ex = s.expr.split('\n'), m = ex.length, GAP = 16;
-    const rows = ex.map(r => mathRow(r, m > 1 ? 34 : 40, 800, CW - 50));
+    const rows = ex.map(r => mathRow(r, m > 1 ? 36 : 46, 800, CW - 44));
     const ch = 56 + rows.reduce((a, r) => a + r.up + r.dn + GAP, 0) + 50, cy0 = 172;
     if (lt < 1.3) look(CX, cy0 + ch / 2 - 10);
     pop(CX, cy0 + ch / 2, ca, () => {
@@ -425,7 +447,7 @@ const SCENES = {
       tape(CX, cy0 + 4, lw, 28, .02, 'rgba(96,165,250,.85)', s.label || 'Ví dụ', '#fff', 18);
     });
 
-    const n = s.options.length, bw = (CW - 18 * (n - 1)) / n, by = cy0 + ch + 28, bh = 100, cols = [C.stY, C.stB, C.stG];
+    const n = s.options.length, bw = (CW - 18 * (n - 1)) / n, by = cy0 + ch + 26, bh = 96, cols = [C.stY, C.stB, C.stG]; BOT = by + bh + 14;
     if (lt >= 1.3) { const oi = lt >= rv ? s.correct : Math.floor((lt - 1.3) / .9) % n; look(L + oi * (bw + 18) + bw / 2, by + bh / 2); }
     s.options.forEach((o, i) => {
       if (lt < .9 + i * .25) return;
@@ -436,7 +458,7 @@ const SCENES = {
       ctx.translate(cxb, cyb); ctx.scale(sc, sc); ctx.translate(-cxb, -cyb);
       sticky(x, cyb - bh / 2, bw, bh, cols[i % 3], ang);
       ctx.save(); ctx.translate(cxb, cyb); ctx.rotate(ang);
-      const rr = mathRow(o, 34, 800, bw - 30); mathDrawRow(rr, 0, -2, C.ink);
+      const rr = mathRow(o, 36, 800, bw - 28); mathDrawRow(rr, 0, -2, C.ink);
       if (rev && !ok) cross(0, -2, Math.min(28, rr.w / 2 + 10), d / .4, C.red, 5);
       ctx.restore(); ctx.restore();
       if (rev && ok) { ring(cxb, cyb, bw * .6, bh * .66, d / .5, C.red, 4.5, 5); tick(cxb + bw * .42, cyb - bh * .5, 30, (d - .3) / .3, C.green, 6); }
@@ -444,7 +466,7 @@ const SCENES = {
 
     if (lt >= ts && lt < rv) {                                 // đồng hồ đếm ngược vẽ tay
       const span = rv - ts, rem = rv - lt, pr = rem / span, a = ease((lt - ts) / .2), col = pr > .5 ? C.orange : C.red;
-      const yy = by + bh + 62, cdx = yy > 560 ? L + CW - 70 : CX;    // đề dài -> dời đồng hồ sang phải để không đè bong bóng của cú
+      const yy = Math.max(by + bh + 70, 640), cdx = L + CW - 62;    // đồng hồ đứng bên phải, cú và bong bóng thoại bên trái
       ctx.save(); ctx.globalAlpha *= a; ctx.translate(cdx, yy); const z = 1 + .05 * Math.sin(lt * 14); ctx.scale(z, z);
       ctx.fillStyle = rgba(col, .22); ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 34, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pr); ctx.closePath(); ctx.fill();
       ring(0, 0, 36, 36, 1, C.text, 3, 11);
@@ -453,21 +475,23 @@ const SCENES = {
   },
 
   rule(s, lt) {
-    const n = s.items.length, rh = 66, gp = 12, y0 = 240, ta = ease((lt - .05) / .4);
+    const n = s.items.length, rh = n > 3 ? 60 : 68, gp = n > 3 ? 6 : 12, y0 = 232, ta = ease((lt - .05) / .4);
     ctx.save(); ctx.globalAlpha *= ta; ctx.translate((1 - ta) * -60, 0);
-    const tw = handW(s.title, 30);
+    const tw = handW(s.title, 34);
+    BOT = y0 + n * (rh + gp) + 14 + 66;
     hl(CX - Math.min(tw, CW) / 2 - 10, 180, Math.min(tw, CW) + 20, 40, (lt - .1) / .45, C.hlY, 6);
-    hand(s.title, CX, 200, 30, C.red, 'center', CW - 10); ctx.restore();
+    hand(s.title, CX, 200, 34, C.red, 'center', CW - 10); ctx.restore();
     const span = Math.max(.8, s.dur * .5 - .5), hlT = s.dur * .62, apT = s.dur * .8, on = lt >= hlT;
     { const c = Math.max(0, Math.min(n - 1, Math.floor((lt - .5) / (span / n)))), r = on ? (s.pick ?? c) : c;
-      if (lt >= apT) look(CX, y0 + n * (rh + gp) + 59); else look(L + 60, y0 + r * (rh + gp) + rh / 2); }
+      if (lt >= apT) look(CX, y0 + n * (rh + gp) + 47); else look(L + 60, y0 + r * (rh + gp) + rh / 2); }
     s.items.forEach((it, i) => {
       const a0 = .5 + i * span / n; if (lt < a0) return;
       const a = ease((lt - a0) / .4), y = y0 + i * (rh + gp), cy = y + rh / 2, hit = i === s.pick || i === s.other;
       const col = i === s.pick ? C.green : C.blue;
-      ctx.save(); ctx.globalAlpha *= a * (on && !hit && s.dim !== false ? .38 : 1);   // s.dim: false -> không làm mờ dòng phụ ctx.translate((1 - a) * 60, 0);
+      ctx.save(); ctx.globalAlpha *= a * (on && !hit && s.dim !== false ? .38 : 1);   // s.dim: false -> không làm mờ dòng phụ
+      ctx.translate((1 - a) * 60, 0);
       const lab0 = i === s.pick ? s.pickLabel : i === s.other ? s.otherLabel : null;   // chừa chỗ cho nhãn để không đè chữ
-      const rr = mathRow(it, 28, 800, CW - 70 - (lab0 ? handW(lab0, 19) + 40 : 0));
+      const rr = mathRow(it, 31, 800, CW - 70 - (lab0 ? handW(lab0, 19) + 40 : 0));
       if (on && hit) hl(L + 34, cy - rh * .34, rr.w + 20, rh * .68, (lt - hlT) / .4, i === s.pick ? C.hlG : C.hlB, i + 3);
       ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(L + 18, cy, 5, 0, 7); ctx.fill();
       mathDrawRow(rr, L + 44 + rr.w / 2, cy, C.ink);
@@ -479,13 +503,13 @@ const SCENES = {
       ctx.restore();
     });
     if (lt >= apT) {                                            // kết luận đóng khung bút xanh
-      const a = lt - apT, ay = y0 + n * (rh + gp) + 26, bh = 66, sc = 1 + 1 * (1 - ease(a / .25));
+      const a = lt - apT, ay = y0 + n * (rh + gp) + 14, bh = 66, sc = 1 + 1 * (1 - ease(a / .25));
       ctx.save(); ctx.globalAlpha *= clamp(a / .06 + .2); ctx.translate(CX, ay + bh / 2); ctx.scale(sc, sc); ctx.translate(-CX, -(ay + bh / 2));
       hl(L + 4, ay + 6, CW - 8, bh - 12, 1, C.hlG, 12);
       const p = clamp((a - .1) / .5) * 4, x0 = L, x1 = L + CW, y1 = ay + bh;
       hline(x0, ay, x1, ay, p, C.green, 3.5, 21); hline(x1, ay, x1, y1, p - 1, C.green, 3.5, 22);
       hline(x1, y1, x0, y1, p - 2, C.green, 3.5, 23); hline(x0, y1, x0, ay, p - 3, C.green, 3.5, 24);
-      text(s.apply, CX, ay + bh / 2 + 1, 26, C.green, 'center', 900, CW - 30); ctx.restore();
+      text(s.apply, CX, ay + bh / 2 + 1, 29, C.green, 'center', 900, CW - 30); ctx.restore();
     }
   },
 
@@ -498,16 +522,16 @@ const SCENES = {
     if (a > 0) {                                                // con dấu mực
       const sc = 1 + 1.6 * (1 - ease(a / .22)), jx = Math.exp(-a * 9) * 7 * Math.sin(a * 80);
       const st = s.stamp || 'BẪY!', fs = Math.min(84, 330 / fit(st, 84, 900, INF).w * 84), w = fit(st, fs, 900, INF).w + 56, hh = fs * 1.35;
-      ctx.save(); ctx.translate(CX + jx, 262); ctx.rotate(-.1); ctx.scale(sc, sc); ctx.globalAlpha *= clamp(a / .05) * .92;
+      ctx.save(); ctx.translate(CX + jx, 232); ctx.rotate(-.1); ctx.scale(sc, sc); ctx.globalAlpha *= clamp(a / .05) * .92;
       box(-w / 2, -hh / 2, w, hh, rgba(col, .06), col, 7, 12); box(-w / 2 + 8, -hh / 2 + 8, w - 16, hh - 16, null, col, 2, 8);
       text(st, 0, 4, fs, col, 'center', 900, INF);
       ctx.fillStyle = C.paper;                                  // vệt mực loang lổ
       for (let k = 0; k < 70; k++) { ctx.globalAlpha = .55; ctx.beginPath(); ctx.arc((rnd(k) - .5) * w, (rnd(k + 40) - .5) * hh, .6 + rnd(k + 9) * 2.2, 0, 7); ctx.fill(); }
       ctx.restore();
     }
-    look(CX, lt < 1 ? 262 : 470);
+    look(CX, lt < 1 ? 232 : 430); BOT = 330 + 44 + s.lines.length * 62 + 8;
     if (lt < .6) return;
-    const n = s.lines.length, ph = 50 + n * 64, py = 390, ca = back((lt - .6) / .45);
+    const n = s.lines.length, ph = 44 + n * 62, py = 330, ca = back((lt - .6) / .45);
     pop(CX, py + ph / 2, ca, () => {
       sticky(L, py, CW, ph, C.stP, .012);
       ctx.save(); ctx.translate(CX, py + ph / 2); ctx.rotate(.012); ctx.translate(-CX, -(py + ph / 2));
@@ -517,7 +541,7 @@ const SCENES = {
       s.lines.forEach((ln, i) => {
         const la = lt - spreadT(s, i, n, .9, .7); if (la < 0) return;
         ctx.save(); ctx.globalAlpha *= clamp(la / .15);
-        text(ln, CX, py + 25 + i * 64 + 32, 28, i ? col : C.text, 'center', 800, CW - 40); ctx.restore();
+        text(ln, CX, py + 22 + i * 62 + 31, 31, i ? col : C.text, 'center', 800, CW - 40); ctx.restore();
       });
       ctx.restore();
     });
@@ -525,30 +549,33 @@ const SCENES = {
 
   steps(s, lt) {
     const n = s.lines.length, py = s.step ? 196 : 170;
-    const rows = s.lines.map(l => mathRow(l, 29, 800, CW - 60));
-    const lhs = rows.map(r => Math.max(66, r.up + r.dn + 20)), cum = [];
+    const fz = s.plot ? 29 : n <= 2 ? 39 : n === 3 ? 36 : 33, gap = s.plot ? 66 : n <= 2 ? 112 : n === 3 ? 98 : Math.min(84, 350 / n);   // ít dòng -> chữ to, giãn rộng
+    const rows = s.lines.map(l => mathRow(l, fz, 800, CW - 56));
+    const lhs = rows.map(r => Math.max(gap, r.up + r.dn + 20)), cum = [];
     lhs.reduce((a, b, i) => (cum[i] = a, a + b), 0);
     const span = Math.max(1, s.dur * .8), ap = i => .5 + i * span / n;
     let cur = -1; s.lines.forEach((_, i) => { if (lt >= ap(i)) cur = i; });
+    BOT = py + lhs.reduce((a, b) => a + b, 0); const all = ease((lt - ap(n - 1) - .7) / .4);
     s.lines.forEach((ln, i) => {
       if (lt < ap(i)) return;
       const lh = lhs[i], y = py + cum[i] + lh / 2, isCur = i === cur, isM = ln.includes('\\'), d = lt - ap(i);
-      const nch = Math.floor(d * 34 * 1.8), slide = ease(d / .3), loai = /\(Loại\)/.test(ln);
+      const nch = Math.floor(d * 34 * 1.8), dim = isCur ? 1 : 1 - .42 * ease((lt - ap(i + 1)) / .3) * (1 - all), slide = ease(d / .3), loai = /\(Loại\)/.test(ln);
       if (isCur) look(L + 90, y);
-      const tw = isM ? rows[i].w : fit(ln, 29, 800, CW - 60).w;
-      ctx.save(); ctx.translate((1 - slide) * 30, 0); ctx.globalAlpha *= clamp(slide);
-      if (isCur) hl(L + 38, y - lh * .3, tw + 18, lh * .6, d / .5, C.hlY, i + 1);
+      const tf = fit(ln, fz, 800, CW - 56), tw = isM ? rows[i].w : tf.w, hh = isM ? rows[i].up + rows[i].dn + 6 : tf.size * 1.38;
+      ctx.save(); ctx.translate((1 - slide) * 30, 0); ctx.globalAlpha *= clamp(slide) * dim;                    // dòng cũ mờ bớt để mắt theo dòng đang giảng
+      if (isCur) hl(L + 38, y - hh / 2, tw + 18, hh, d / .5, C.hlY, i + 1);
+      if (isCur && i === n - 1 && n > 1) wave(L + 42, L + 50 + tw, y + hh / 2 + 7, (d - .75) / .45, C.red, 3.5, 2.6, 5);
       ring(L + 14, y, 16, 16, d / .35, C.red, 2.5, i + 2);
       hand(String(i + 1), L + 14, y + 1, 23, C.red, 'center', INF);
       if (isM) mathDrawRow(rows[i], L + 46 + rows[i].w / 2, y, C.ink, clamp(d / .7));
-      else typed(ln, nch, L + 46, y, 29, C.ink, 800, CW - 60);
+      else typed(ln, nch, L + 46, y, fz, C.ink, 800, CW - 56);
       if (loai) {                                               // gạch bỏ dòng "(Loại)"
         const p = clamp((d - .9) / .35);
         hline(L + 40, y + 10, L + 52 + tw, y - 8, p, C.red, 4, i + 30, 3);
       }
       ctx.restore();
     });
-    if (s.plot) { const qy = py + lhs.reduce((a, b) => a + b, 0) + 16; plotGraph(s.plot, lt, L, qy, CW, Math.min(260, 660 - qy), .8); }
+    if (s.plot) { const qy = py + lhs.reduce((a, b) => a + b, 0) + 16; const ph = Math.min(260, 590 - qy); plotGraph(s.plot, lt, L, qy, CW, ph, .8); BOT = qy + ph; }
   },
 
   compare(s, lt) {
@@ -557,7 +584,7 @@ const SCENES = {
     const R = side.map(([d]) => d.lines.map(l => mathRow(l, s.size || 26, 800, cw - 26)));
     const H_ = R.map(rs => rs.map(r => Math.max(62, r.up + r.dn + 22)));
     const ph = Math.max(...H_.map(h => h.reduce((a, b) => a + b, 0))) + 84;
-    look(lt < cmpT(s, 1) ? L + cw / 2 : L + cw * 1.5 + 16, y + ph / 2);
+    BOT = y + ph; look(lt < cmpT(s, 1) ? L + cw / 2 : L + cw * 1.5 + 16, y + ph / 2);
     side.forEach(([d, x, col, hc, tag, ang], k) => {
       const a = back((lt - cmpT(s, k)) / .45), mx = x + cw / 2;
       if (a <= 0) return;
@@ -578,7 +605,7 @@ const SCENES = {
   },
 
   recap(s, lt) {
-    const rh = 80, y0 = 244;
+    const rh = s.items.length > 3 ? 66 : 82, y0 = 236; BOT = y0 + s.items.length * (rh + 10);
     ctx.save(); ctx.globalAlpha *= ease(lt / .3);
     const hd = s.heading || 'Nhớ nhé!', tw = handW(hd, 34);
     hl(CX - tw / 2 - 12, 178, tw + 24, 42, (lt - .05) / .4, C.hlY, 50);
@@ -591,7 +618,7 @@ const SCENES = {
       ctx.strokeStyle = C.ink; ctx.lineWidth = 3; ctx.lineJoin = 'round';
       ctx.beginPath(); ctx.moveTo(L + 4, my - 15); ctx.lineTo(L + 33, my - 16); ctx.lineTo(L + 34, my + 14); ctx.lineTo(L + 5, my + 15); ctx.closePath(); ctx.stroke();
       tick(L + 20, my, 26, (lt - a0 - .2) / .3, C.green, 6);
-      const rr = mathRow(it, 28, 800, CW - 70); mathDrawRow(rr, L + 52 + rr.w / 2, my, C.ink);
+      const rr = mathRow(it, 33, 800, CW - 66); mathDrawRow(rr, L + 52 + rr.w / 2, my, C.ink);
       ctx.restore();
     });
   },
@@ -617,7 +644,7 @@ const SCENES = {
         gi.forEach(k => { const b = back(d / .35); ctx.save(); ctx.globalAlpha *= clamp(d / .15); ctx.translate(cx_(k), ry(1)); ctx.scale(b, b); text(s.y[k], 0, 0, 25, C.ink, 'center', 800, cw_ - 8); ctx.restore(); });
       });
     });
-    const by = ty + 2 * rh + 16; let deep = null;                // ngoặc nối cặp x đối nhau
+    const by = ty + 2 * rh + 16; BOT = by + (s.note ? 160 : 84); let deep = null;                // ngoặc nối cặp x đối nhau
     s.order.forEach((gi, g) => {
       if (gi.length !== 2) return; const d = lt - gT(g) - .4; if (d < 0) return;
       const x1 = cx_(gi[0]), x2 = cx_(gi[1]), dep = 12 + (gi[1] - gi[0]) * 9, p = clamp(d / .5);
@@ -639,10 +666,10 @@ const SCENES = {
 
   /* ---- ĐỒ THỊ: chấm từng điểm (s.points) → nối đường cong trơn; s.bad: nối gãy khúc + gạch SAI ---- */
   graph(s, lt) {
-    const [xa, xb] = s.x, [ya, yb] = s.y, gx = L, gy = s.line ? 252 : 180, gw = CW, gh = Math.round(gw * (yb - ya) / (xb - xa));
+    const [xa, xb] = s.x, [ya, yb] = s.y, gy = s.line ? 252 : 180, rt = (yb - ya) / (xb - xa), gw = Math.min(CW, Math.round((s.line ? 330 : 384) / rt)), gh = Math.round(gw * rt), gx = L + (CW - gw) / 2;   // chừa chỗ cho cú bên dưới
     const X = v => gx + (v - xa) / (xb - xa) * gw, Y = v => gy + gh - (v - ya) / (yb - ya) * gh;
     if (!s._f) s._f = new Function('x', 'with(Math){return (' + s.fn + ')}');
-    const Pt = s.points || [], n = Pt.length, bad = !!s.bad, T = graphTimes(s);
+    const Pt = s.points || [], n = Pt.length, bad = !!s.bad, T = graphTimes(s); BOT = gy + gh + 4;
     const fmt = v => String(v).replace('.', ',');
     let cur = -1; Pt.forEach((_, k) => { if (lt >= T.pT(k)) cur = k; });
     if (lt < T.cT && cur >= 0) look(X(Pt[cur][0]), Y(Pt[cur][1])); else look(X(0), Y((ya + yb) / 2));
@@ -740,15 +767,16 @@ const SCENES = {
   },
 
   outro(s, lt) {
-    const ay = 214, a = lt - .15, al = String(s.answer).split('\n'), oh = al.length > 1 ? 70 + al.length * 44 : 124;
+    const ay = 206, a = lt - .15, al = String(s.answer).split('\n'), oh = al.length > 1 ? 70 + al.length * 44 : 124;
     if (lt < 1.2) look(CX, ay + oh / 2);
+    BOT = ay + oh + 62 + (s.follow ? 76 : 38);
     ctx.save(); ctx.globalAlpha *= ease(lt / .3);
     hand(s.answerLabel || 'Kết quả', CX, ay - 26, 24, C.muted, 'center'); ctx.restore();
     if (a > 0) {
       const sc = 1 + 1.3 * (1 - ease(a / .28)), jx = Math.exp(-a * 9) * 7 * Math.sin(a * 70);
       ctx.save(); ctx.translate(CX + jx, ay + oh / 2); ctx.scale(sc, sc); ctx.translate(-CX, -(ay + oh / 2)); ctx.globalAlpha *= clamp(a / .08 + .2);
       al.forEach((ln, k) => {
-        const fs = al.length > 1 ? 32 : 48, y = ay + oh / 2 + (k - (al.length - 1) / 2) * 44;
+        const fs = al.length > 1 ? 36 : 54, y = ay + oh / 2 + (k - (al.length - 1) / 2) * 44;
         text(ln, CX, y, fs, C.ink, 'center', 900, CW - 60);
       });
       const p = clamp((a - .25) / .6) * 4, x0 = L + 10, x1 = L + CW - 10, y1 = ay + oh;   // khung kép bút đỏ
@@ -773,7 +801,7 @@ const SCENES = {
         ctx.restore();
       }
     }
-    const cy = Math.max(470, ay + oh + 80), ctaT = Math.max(1, (s.audio || 0) * .72), folT = Math.max(1.6, (s.audio || 0) * .38);
+    const cy = ay + oh + 62, ctaT = Math.max(1, (s.audio || 0) * .72), folT = Math.max(1.6, (s.audio || 0) * .38);
     if (lt >= ctaT) {                                              // nút lưu dạng băng dính
       const ca = back((lt - ctaT) / .5) * (1 + Math.sin(lt * 6) * .025);
       pop(CX, cy, ca, () => {
@@ -787,8 +815,7 @@ const SCENES = {
     }
     if (s.follow && lt > folT) {
       ctx.save(); ctx.globalAlpha *= ease((lt - folT) / .4);
-      hand(s.follow, CX, cy + 76, 24, C.muted, 'center'); ctx.restore();
-      arrow(CX - 60, cy + 104, CX - 6, cy + 130, (lt - folT - .3) / .5, C.muted, 3, 70);
+      const fw = hand(s.follow, CX, cy + 56, 28, C.red, 'center'); wave(CX - fw / 2, CX + fw / 2, cy + 76, (lt - folT - .2) / .5, C.red, 3, 2.4, 70); ctx.restore();
     }
   }
 };
@@ -863,6 +890,7 @@ function plotGraph(pl, lt, x, y, w, h, t0) {
      compare: lắc đầu bên SAI, gật bên ĐÚNG | outro: vẫy tay, nháy mắt, thả tim
    ========================================================================== */
 const OWL_X = 84, OWL_Y = 704, OWL_S = 1.2;
+let BOT = 560;                                                // đáy nội dung của cảnh (đơn vị 540x960), cảnh tự đặt khi vẽ
 let LOOK = null;                                              // điểm cú nhìn; cảnh tự đặt khi vẽ (null = nhìn người xem)
 const look = (x, y) => { LOOK = [x, y]; };
 
@@ -1144,6 +1172,197 @@ function drawMascot(t) {
   ctx.restore();
 }
 
+/* ==========================================================================
+   CÚ GIÁO VIÊN 3.0 – hình thật trong owl.js (bộ ảnh "Sổ tay mẹo toán")
+   - 5 tư thế: a1 chào (cánh xòe) | b giảng bài (bút chì chỉ lên bảng) | a2 giảng bài, đứng bên phải
+               a3 ngạc nhiên / cảnh báo | a4 chốt đáp án (giơ ngón cái + ngôi sao)
+   - Khẩu hình c (khép) / m (vừa) / w (to) đổi theo từng âm tiết của lời đọc
+   - Uốn ảnh theo khớp: đầu, cánh tay, tua mũ, con ngươi (không cắt rời nên không hở khớp)
+   - Cỡ và chỗ đứng tự tính theo phần trống dưới nội dung của từng cảnh
+   Thiếu owl.js thì template tự dùng cú vẽ tay cũ.
+   ========================================================================== */
+const GROUND = 757, MG = 60, OWL_REST = { a1: 'm', a2: 'c', a3: 'w', a4: 'm', b: 'c' };
+let OWLS = null, oIn = null, oOut = null, oGrid = null;
+async function loadOwl() {
+  if (!window.OWL) await new Promise(res => { const e = document.createElement('script'); e.src = 'owl.js'; e.onload = e.onerror = res; document.head.appendChild(e); });
+  const O = window.OWL; if (!O) return;
+  const im = s => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = 'data:image/webp;base64,' + s; });
+  for (const k in O) {
+    const o = O[k]; o.img = await im(o.s); if (!o.mouth) continue;
+    for (const q of 'cmw') o.mouth[q].img = await im(o.mouth[q].s);
+    o.skin.img = await im(o.skin.s);
+    const b = atob(o.maps), n = o.gw * o.gh; o.map = [0, 1, 2].map(j => Float32Array.from({ length: n }, (_, i) => b.charCodeAt(j * n + i) / 255));
+  }
+  const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  const ps = Object.values(O).filter(o => o.mouth), mw = Math.max(...ps.map(o => o.w)), mh = Math.max(...ps.map(o => o.h));
+  oIn = mk(mw, mh); oOut = mk(mw + 2 * MG, mh + 2 * MG); OWLS = O;
+}
+
+/* chỗ đứng: mặc định góc trái; hook/outro đứng giữa; recap đứng bên phải (cú chỉ bút sang trái) */
+function owlSpot(i) {
+  const s = VIDEO.scenes[i], ty = s.type, mid = ty === 'hook' || ty === 'outro' || ty === 'chapter', bot = s._bot || 560;
+  const h = clamp(GROUND - bot - 16, 120, mid ? 262 : 232);
+  return { h, x: mid ? CX : ty === 'recap' ? L + CW - h * .46 : L + h * .40 };
+}
+/* tư thế theo cảnh + cảm xúc */
+function owlKey(P) {
+  const { ty, mood, lt } = P;
+  if (ty === 'hook' || ty === 'chapter') return 'a1';
+  if (ty === 'outro') return lt < 2.1 ? 'a4' : 'a1';
+  if (ty === 'trap') return 'a3';
+  if (mood === 'cheer') return 'a4';
+  if (mood === 'meh' || (mood === 'wow' && ty === 'graph')) return 'a3';
+  return ty === 'recap' ? 'a2' : 'b';
+}
+const keyAt = t => owlKey(owlPose(clamp(t, 0, VIDEO.duration - 1e-3)));
+
+function owlFace(o, P, mouth, lid, lidR, arc) {              // ghép khẩu hình + mí mắt lên ảnh gốc
+  const g = oIn.getContext('2d', { willReadFrequently: true });
+  g.clearRect(0, 0, oIn.width, oIn.height); g.drawImage(o.img, 0, 0);
+  if (mouth !== o.base) { const m = o.mouth[mouth]; g.drawImage(m.img, m.x, m.y); }
+  o.eyes.forEach(([x, y, rx, ry], k) => {
+    const l = arc ? 1 : k ? Math.max(lid, lidR) : lid; if (l < .06) return;
+    const ly = y - ry - 2 + (2 * ry - 8) * l;
+    g.save(); g.beginPath(); g.ellipse(x, y, rx + 3, ry + 3, 0, 0, 7); g.clip();
+    g.save(); g.beginPath(); g.moveTo(x - rx - 6, y - ry - 8); g.lineTo(x + rx + 6, y - ry - 8); g.lineTo(x + rx + 6, l > .9 ? y + ry + 8 : ly - 5);
+    if (l > .9) g.lineTo(x - rx - 6, y + ry + 8); else g.quadraticCurveTo(x, ly + 9, x - rx - 6, ly - 5);
+    g.closePath(); g.clip(); g.drawImage(o.skin.img, o.skin.x, o.skin.y); g.restore();
+    g.strokeStyle = '#3A2218'; g.lineWidth = 5.5; g.lineCap = 'round'; g.beginPath();
+    if (arc) { g.moveTo(x - 24, y + 12); g.quadraticCurveTo(x, y - 26, x + 24, y + 12); }
+    else if (l > .9) { g.moveTo(x - 27, y + 8); g.quadraticCurveTo(x, y + 25, x + 27, y + 8); }
+    else { g.moveTo(x - rx - 3, ly - 5); g.quadraticCurveTo(x, ly + 9, x + rx + 3, ly - 5); }
+    g.stroke(); g.restore();
+  });
+  return g;
+}
+function owlWarp(o, g, A) {                                  // A: {head, arm, tas (rad), ex, ey (px)}
+  const st = o.step, ox = -MG, oy = -MG, w = o.w + 2 * MG, h = o.h + 2 * MG, nx = Math.ceil(w / st) + 2, ny = Math.ceil(h / st) + 2;
+  if (!oGrid || oGrid.length < nx * ny * 2) oGrid = new Float32Array(nx * ny * 2);
+  const G = oGrid, [mh, ma, mt] = o.map, rot = (px, py, c, an) => { const s = Math.sin(an), k = Math.cos(an), x = px - c[0], y = py - c[1]; return [c[0] + x * k + y * s, c[1] - x * s + y * k]; };
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    let x = ox + i * st, y = oy + j * st;
+    const mi = clamp(Math.round(x / st), 0, o.gw - 1) + clamp(Math.round(y / st), 0, o.gh - 1) * o.gw;
+    if (mh[mi]) [x, y] = rot(x, y, o.neck, A.head * mh[mi]);
+    if (ma[mi]) [x, y] = rot(x, y, o.apv, A.arm * ma[mi]);
+    if (mt[mi]) [x, y] = rot(x, y, o.tp, A.tas * mt[mi]);
+    for (const [ex, ey, rx, ry] of o.eyes) {
+      const d = Math.hypot((x - ex) / rx, (y - ey) / ry); if (d < 1) { const k = d < .5 ? 1 : 1 - (d - .5) / .5; x -= A.ex * k; y -= A.ey * k; }
+    }
+    const q = (j * nx + i) * 2; G[q] = x; G[q + 1] = y;
+  }
+  const S = g.getImageData(0, 0, o.w, o.h).data, og = oOut.getContext('2d'), D_ = og.createImageData(w, h), D = D_.data, sw = o.w, xm = o.w - 1.001, ym = o.h - 1.001;
+  for (let y = 0; y < h; y++) {
+    const gj = Math.floor(y / st), fy = (y - gj * st) / st;
+    for (let i = 0; i * st < w; i++) {
+      const q = (gj * nx + i) * 2, r = q + nx * 2;
+      const xa = G[q] + (G[r] - G[q]) * fy, ya = G[q + 1] + (G[r + 1] - G[q + 1]) * fy, dx = (G[q + 2] + (G[r + 2] - G[q + 2]) * fy - xa) / st, dy = (G[q + 3] + (G[r + 3] - G[q + 3]) * fy - ya) / st;
+      for (let x = i * st, e = Math.min(w, x + st), k = 0; x < e; x++, k++) {
+        const sx = xa + dx * k, sy = ya + dy * k; if (!(sx >= 0 && sy >= 0 && sx < xm && sy < ym)) continue;
+        const ix = sx | 0, iy = sy | 0, u = sx - ix, v = sy - iy, p = (iy * sw + ix) * 4, p2 = p + sw * 4;
+        const a = (1 - u) * (1 - v), b = u * (1 - v), c = (1 - u) * v, d = u * v, al = S[p + 3] * a + S[p + 7] * b + S[p2 + 3] * c + S[p2 + 7] * d; if (al < 1) continue;
+        const t = (y * w + x) * 4; D[t + 3] = al;
+        if (al < 250) D[t] = D[t + 1] = D[t + 2] = 255;       // mép sticker luôn trắng
+        else { D[t] = S[p] * a + S[p + 4] * b + S[p2] * c + S[p2 + 4] * d; D[t + 1] = S[p + 1] * a + S[p + 5] * b + S[p2 + 1] * c + S[p2 + 5] * d; D[t + 2] = S[p + 2] * a + S[p + 6] * b + S[p2 + 2] * c + S[p2 + 6] * d; }
+      }
+    }
+  }
+  og.clearRect(0, 0, oOut.width, oOut.height); og.putImageData(D_, 0, 0);
+}
+
+/* câu nói ngắn của cú: s.say (chuỗi) ghi đè, s.say: '' để tắt, meta.say: false tắt cả video */
+function owlSay(P, i) {
+  const { s, lt, ty, mood } = P; if ((VIDEO.meta || {}).say === false || s.say === '') return null;
+  const cheer0 = ty === 'steps' ? .5 + (s.lines.length - 1) * Math.max(1, s.dur * .8) / s.lines.length + .7 : ty === 'rule' ? s.dur * .8 : 0;
+  if (ty === 'problem') { const d = lt - (s.dur - .7); return d < 0 ? { tx: s.say || 'Chọn gì nhỉ?', d: lt - 1.5 } : { tx: 'Chuẩn luôn!', d: d + .05 }; }
+  if (ty === 'trap') return { tx: s.say || (s.tone === 'orange' ? 'Để ý nhé!' : 'Cẩn thận!'), d: lt - .9, c: s.tone === 'orange' ? C.orange : C.red };
+  if (ty === 'steps' || ty === 'rule') return { tx: s.say || ['Dễ mà!', 'Hiểu chưa?', 'Gọn ghê!', 'Thấy chưa?'][i % 4], d: lt - cheer0 - .1 };
+  if (ty === 'compare') { const t1 = cmpT(s, 1) + .15; return lt < t1 ? null : { tx: s.say || 'Nhớ chưa?', d: lt - t1 - .4 }; }
+  if (ty === 'graph' && s.bad) { const T = graphTimes(s); return { tx: s.say || 'Ơ, sai rồi!', d: lt - T.cT - T.cD - .2, c: C.red }; }
+  return s.say ? { tx: s.say, d: lt - .8 } : null;
+}
+function speech(x, y, b, dir) {                              // bong bóng thoại vẽ tay, đuôi chỉ về phía cú
+  const a = back(b.d / .35); if (b.d <= 0) return;
+  const w = Math.min(176, handW(b.tx, 25) + 34), h = 50, cx = x + dir * (w / 2 + 16);
+  ctx.save(); ctx.translate(x, y + 12); ctx.scale(a, a); ctx.translate(-x, -y - 12);
+  glow('rgba(60,40,10,.20)', 7, 3); ctx.fillStyle = '#fff'; ctx.strokeStyle = C.text; ctx.lineWidth = 2.4; ctx.lineJoin = 'round';
+  const l = cx - w / 2, r = cx + w / 2, t = y - h / 2, bt = y + h / 2, R = 20;
+  ctx.beginPath(); ctx.moveTo(l + R, t); ctx.quadraticCurveTo(cx, t - 4, r - R, t); ctx.quadraticCurveTo(r, t, r, t + R);
+  if (dir < 0) { ctx.lineTo(r, y); ctx.lineTo(r + 15, y + 17); ctx.lineTo(r - 6, y + 17); }
+  ctx.quadraticCurveTo(r, bt, r - R, bt); ctx.quadraticCurveTo(cx, bt + 3, l + R, bt);
+  if (dir > 0) { ctx.quadraticCurveTo(l + 5, bt, l + 6, y + 17); ctx.lineTo(l - 15, y + 17); ctx.lineTo(l, y); } else ctx.quadraticCurveTo(l, bt, l, bt - R);
+  ctx.lineTo(l, t + R); ctx.quadraticCurveTo(l, t, l + R, t); ctx.closePath(); ctx.fill(); noglow(); ctx.stroke();
+  hand(b.tx, cx, y + 1, 25, b.c || C.ink, 'center', w - 22); ctx.restore();
+}
+
+function drawOwl(t) {
+  const P = owlPose(t), { s, lt } = P, i = sceneAt(t), key = owlKey(P), o = OWLS[key];
+  // chỗ đứng: nhảy từ chỗ cũ sang chỗ mới trong lúc lật trang
+  let sp = owlSpot(i), hopS = 0;
+  if (i > 0 && lt < .5) { const p0 = owlSpot(i - 1), e = lt / .5, k = e * e * (3 - 2 * e); hopS = -Math.min(46, Math.abs(sp.x - p0.x) * .22) * Math.sin(e * Math.PI); sp = { h: p0.h + (sp.h - p0.h) * k, x: p0.x + (sp.x - p0.x) * k }; }
+  const S_ = sp.h / 563;
+  const j = jumps(lt, P.J), j0 = jumps(lt - .05, P.J), vy = (j.y - j0.y) / .05;
+  const enter = 1, hop = (j.y * .8 + P.bob) * sp.h / 150 + hopS;
+  // đổi tư thế: lún xuống rồi bật lên để che chỗ nối
+  let ch = 1; for (let k = 0; k < 8; k++) if (keyAt(t - k / 30) !== key) { ch = k / 30; break; }
+  const pre = t + .07 < VIDEO.duration && keyAt(t + .07) !== key ? .07 : 0;
+  const sw = ch < .27 ? .17 * Math.exp(-ch * 9) * Math.cos(ch * 17) : 0;
+  const sq = j.sq * .8 + sw + pre, br = Math.sin(t * 2.3) * .008;
+  const baseY = GROUND + (1 - enter) * 190, headY = baseY - sp.h * .62;
+
+  // hướng nhìn
+  const dir = key === 'a2' ? -1 : 1; let ex = 0, ey = 0;
+  if (LOOK && key !== 'a1') { const dx = LOOK[0] - sp.x, dy = LOOK[1] - headY, dd = Math.hypot(dx, dy) || 1; ex = dx / dd * 6; ey = dy / dd * 6; }
+  const ms = Math.floor(t * 1.7); ex += (rnd(ms) - .5) * 1.6; ey += (rnd(ms + 9) - .5) * 1.6;
+  // khớp
+  const sy = P.talk ? P.o : 0, A = { ex, ey };
+  A.head = P.shake * .8 + Math.sin(t * 1.5) * .022 + Math.sin(t * 3.7) * .012 * (P.talk ? 1.6 : .6) - sy * .012 * dir + (LOOK ? clamp((LOOK[1] - headY) / 2600, -.05, .03) * dir : 0);
+  if (P.mood === 'think') A.head += .045 + Math.sin(lt * 1.6) * .03;
+  if (key === 'a1') A.arm = Math.sin(t * 9) * .17 - .03;
+  else if (key === 'a4') A.arm = -.05 + Math.sin(t * 5) * .05 - Math.max(0, .12 - ch) * 1.5;
+  else if (key === 'a3') A.arm = P.shiver ? Math.sin(t * 31) * .025 + Math.sin(t * 2.6) * .06 : Math.sin(t * 5) * .06;
+  else {                                                     // bút chì gõ nhịp vào dòng đang giảng
+    let hit = 0; P.J.forEach(([st]) => { const d = lt - st; if (d > 0 && d < .6) hit += Math.sin(d / .3 * Math.PI) * Math.exp(-d * 5); });
+    const aim = LOOK ? clamp((LOOK[1] - 380) / 900, -.12, .14) : 0;
+    A.arm = dir * (aim + .03 + hit * .2) + Math.sin(t * 3.3) * .035 + Math.sin(t * 8) * .02 * (P.talk ? 1 : 0);
+  }
+  A.tas = clamp(vy / 900, -.35, .35) + Math.sin(t * 3.1) * .09 - A.head * 1.2; if (key !== 'b') A.tas *= .55;
+  // khẩu hình
+  const sil = !P.talk || (P.ty === 'trap' && lt < .35);
+  const mouth = sil ? OWL_REST[key] : P.o > .68 && P.mc !== 'e' ? 'w' : P.o > .34 ? 'm' : 'c';
+  const arc = cheerArc(P, ch, t);
+  const g = owlFace(o, P, mouth, blinkAmt(t), P.wink, arc);
+  owlWarp(o, g, A);
+
+  ctx.save(); ctx.translate(sp.x, baseY);
+  const air = clamp(-hop / 60);
+  ctx.fillStyle = `rgba(60,40,10,${.2 - .1 * air})`; ctx.beginPath(); ctx.ellipse(0, 2, sp.h * .3 * (1 - .25 * air), sp.h * .032, 0, 0, 7); ctx.fill();
+  ctx.translate(P.shiver ? Math.sin(t * 63) * 1.2 : 0, hop); ctx.scale(S_ * (1 + sq * .75 - br * .5), S_ * (1 - sq + br));
+  ctx.rotate(Math.sin(t * 1.9) * .008);
+  ctx.translate(-o.foot[0], -o.foot[1]);
+  glow('rgba(60,40,10,.30)', 5, 2.5); ctx.drawImage(oOut, 0, 0, o.w + 2 * MG, o.h + 2 * MG, -MG, -MG, o.w + 2 * MG, o.h + 2 * MG); noglow();
+  if (key === 'a4') {                                        // ngôi sao bật ra trên ngón cái
+    const q = OWLS.star, b = back((keySince(t, 'a4') - .12) / .4); ctx.save(); ctx.translate(452, 158 + Math.sin(t * 4) * 5); ctx.rotate(Math.sin(t * 3) * .12 + (1 - clamp(b)) * -2); ctx.scale(b, b); ctx.drawImage(q.img, -q.w / 2, -q.h / 2); ctx.restore();
+  }
+  const X = k => o.neck[0] + k;
+  if (P.sweat) [0, 1].forEach(k => {
+    const u = (lt * 1.2 + k * .5) % 1; ctx.save(); ctx.globalAlpha = 1 - u; ctx.translate(X(k ? 178 : -172), 130 + u * 80); ctx.scale(3.4, 3.4);
+    ctx.fillStyle = '#60A5FA'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, -6); ctx.quadraticCurveTo(5, 2, 0, 4); ctx.quadraticCurveTo(-5, 2, 0, -6); ctx.stroke(); ctx.fill(); ctx.restore();
+  });
+  if (P.ty === 'trap') { ctx.strokeStyle = s.tone === 'orange' ? C.orange : C.red; ctx.lineWidth = 8; ctx.lineCap = 'round'; const z = 6 * Math.sin(t * 11); [[-150, 48, -186 - z, 14 - z], [-112, 14, -132 - z, -24 - z], [150, 48, 186 + z, 14 - z], [112, 14, 132 + z, -24 - z]].forEach(([a, b, c, d]) => { ctx.beginPath(); ctx.moveTo(X(a), b); ctx.lineTo(X(c), d); ctx.stroke(); }); }
+  ctx.restore();
+
+  if (P.heart) [0, 1, 2, 3].forEach(k => {
+    const u = (t * .5 + k * .25) % 1; ctx.save(); ctx.globalAlpha = (1 - u) * clamp(u * 5);
+    text('♥', sp.x - sp.h * .5 - k % 2 * 26 + Math.sin(u * 8 + k) * 7, headY - u * 78, 20 + k * 4, ['#EC4899', '#F43F5E', '#F472B6', '#FB7185'][k], 'center', 900, INF); ctx.restore();
+  });
+  const b = owlSay(P, i);
+  if (b && enter >= 1 && !(i > 0 && lt < .5)) speech(sp.x + dir * sp.h * (key === 'a4' ? .56 : key === 'a3' ? .41 : .51), baseY - sp.h * (key === 'a4' ? .36 : .78), b, dir);
+}
+function keySince(t, k) { for (let d = 0; d < 1; d += 1 / 30) if (t - d < 0 || keyAt(t - d) !== k) return d; return 1; }
+function cheerArc(P, ch, t) {                                // mắt cười ^ ^ trong nhịp ăn mừng đầu tiên
+  if (P.mood !== 'cheer') return false; const d = keySince(t, owlKey(P)); return d > .1 && d < .95;
+}
+
 /* ---------- phụ đề karaoke (mặc định tắt; bật bằng meta.subtitles: true) ---------- */
 function subtitles(s, lt) {
   if (!s.tts || lt > s.audio + .3) return;
@@ -1175,7 +1394,8 @@ function drawPage(i, lt) {
   drawHeader(s, lt, i);
   ctx.save();
   const z = 1 + .02 * clamp(lt / s.dur);                        // camera phóng nhẹ
-  ctx.translate(CX, 420); ctx.scale(z, z); ctx.translate(-CX, -420);
+  const hit = { trap: .12, outro: .22, rule: s.dur * .8 }[s.type], q = hit == null ? -1 : lt - hit, sh = q > 0 && q < .4 ? Math.exp(-q * 11) * 6 : 0;   // rung nhẹ khi đóng dấu / chốt
+  ctx.translate(CX + Math.sin(q * 85) * sh, 420 + Math.cos(q * 70) * sh); ctx.scale(z, z); ctx.translate(-CX, -420);
   (SCENES[s.type] || SCENES.steps)(s, lt);
   ctx.restore();
   if (s.step) stepTag(s, lt);
@@ -1206,9 +1426,32 @@ function render(t) {
   }
   LOOK = look0;
   drawProgress(t);
-  drawMascot(t);
+  if (OWLS) drawOwl(t); else drawMascot(t);
   if ((V.meta || {}).subtitles) subtitles(s, lt);
 }
+
+/* ---------- tiếng động: danh sách [giây, tên, âm lượng 0..1], export.js trộn vào dưới giọng đọc (tắt: meta.sfx: false) ---------- */
+window.__sfx = () => {
+  const V = window.VIDEO, E = []; if ((V.meta || {}).sfx === false) return E;
+  V.scenes.forEach((s, i) => {
+    const on = (t, n, v = 1) => { if (t >= 0 && t < s.dur) E.push([s.t0 + t, n, v]); }, ty = s.type;
+    if (i) on(0, 'flip', .8);
+    if (ty === 'hook') { const n = s.text.split(/\s+/).length; for (let k = 2; k < n; k++) on(k * .17 - .3, 'tap', .6); if (s.sub) on(n * .17 - .2, 'pop'); }
+    else if (ty === 'chapter') on(.15, 'pop');
+    else if (ty === 'problem') {
+      const rv = s.dur - .7, ts = Math.max(s.audio || 0, rv - 4); s.options.forEach((_, k) => on(.9 + k * .25, 'pop', .8));
+      for (let t = ts; t < rv - .2; t += .5) on(t, 'tick', .9); on(rv, 'ding');
+    } else if (ty === 'rule') { const n = s.items.length, sp = Math.max(.8, s.dur * .5 - .5); s.items.forEach((_, k) => on(.5 + k * sp / n, 'pop', .7)); on(s.dur * .8, 'stamp', .7); }
+    else if (ty === 'trap') on(.12, 'stamp');
+    else if (ty === 'steps') { const n = s.lines.length, sp = Math.max(1, s.dur * .8); s.lines.forEach((_, k) => on(.5 + k * sp / n, 'write', .8)); on(.5 + (n - 1) * sp / n + .75, 'pop', .6); }
+    else if (ty === 'compare') { on(cmpT(s, 0), 'pop', .8); on(cmpT(s, 1) + .15, 'ding', .8); }
+    else if (ty === 'recap') s.items.forEach((_, k) => on(spreadT(s, k, s.items.length, .4, .9) + .2, 'write', .6));
+    else if (ty === 'table') { const G = s.order.length, sp = Math.max(1, s.dur * .7); s.order.forEach((_, g) => on(.6 + g * sp / G, 'pop', .7)); }
+    else if (ty === 'graph') { const T = graphTimes(s); if (!s.bad) (s.points || []).forEach((_, k) => on(T.pT(k), 'tap', .8)); on(T.cT, 'write', .8); if (s.bad) on(T.cT + T.cD + .1, 'stamp', .7); }
+    else if (ty === 'outro') { on(.2, 'tada'); on(Math.max(1, (s.audio || 0) * .72), 'pop', .9); }
+  });
+  return E.sort((a, b) => a[0] - b[0]);
+};
 
 /* ===== loader ===== */
 async function loadFonts() {
@@ -1227,6 +1470,7 @@ sc.src = q.get('v') || 'videos/001.js';
 sc.onerror = () => { document.body.style.color = '#1B2A4E'; document.body.textContent = 'Không tìm thấy ' + sc.src; };
 sc.onload = async () => {
   await loadFonts();
+  await loadOwl();
   document.title = VIDEO.title;
   build(null);
   window.__ready = true;
