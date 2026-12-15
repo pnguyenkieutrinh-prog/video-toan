@@ -11,8 +11,8 @@ const PAD = { hook: .25, chapter: .3, problem: 2.2, rule: .6, trap: .5, steps: .
 const PAD_LONG = { hook: .5, chapter: .5, problem: 3.2, rule: 1, trap: .8, steps: 1.4, outro: 2, compare: 1.2, recap: 1.6, table: 1, graph: 1.2 };
 const BAD_TTS = /[\^²³₀-₉∫√∈≈⇒→−=\/·×÷π∞≤≥≠∑*_{}<>|\\]/;
 
-// Đo trên video thật: giọng NamMinh (+8%) đọc ~3,2 âm tiết/giây (1 từ tiếng Việt = 1 âm tiết)
-const SYL_PER_SEC = 3.2, words = t => (t || '').trim() ? t.trim().split(/\s+/).length : 0;
+// Đo trên video thật: giọng NamMinh (+8%) đọc ~3,37 âm tiết/giây (1 từ tiếng Việt = 1 âm tiết)
+const SYL_PER_SEC = 3.37, words = t => (t || '').trim() ? t.trim().split(/\s+/).length : 0;
 const MAX_SCENE = { hook: 18, problem: 30, trap: 18, compare: 16, outro: 24, recap: 22 };   // âm tiết tối đa / cảnh, quá là đứng hình
 let bad = 0;
 for (const f of collect(process.argv.slice(2))) {

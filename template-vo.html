@@ -12,7 +12,7 @@
 </head>
 <body>
 <canvas id="canvas" width="1080" height="1920"></canvas>
-<!-- font nhúng sẵn (tạo bằng: node make-fonts.js). Thiếu file này vẫn chạy, chỉ dùng font dự phòng -->
+<!-- font nhúng sẵn (tạo bằng: node make-fonts.js): fonts/fonts.js hoặc fonts.js ở thư mục gốc. Thiếu vẫn chạy, chỉ dùng font dự phòng -->
 <script src="fonts/fonts.js" onerror="window.FONT_DATA = null"></script>
 <script>
 /* ==========================================================================
@@ -1212,6 +1212,9 @@ function render(t) {
 
 /* ===== loader ===== */
 async function loadFonts() {
+  if (!window.FONT_DATA) await new Promise(res => {               // không có fonts/fonts.js -> thử fonts.js ở thư mục gốc
+    const e = document.createElement('script'); e.src = 'fonts.js'; e.onload = e.onerror = res; document.head.appendChild(e);
+  });
   const D = window.FONT_DATA; if (!D) return;
   for (const f of D) {
     try { const ff = new FontFace(f.family, `url(data:${f.mime};base64,${f.data})`, { weight: f.weight || '400' }); await ff.load(); document.fonts.add(ff); }

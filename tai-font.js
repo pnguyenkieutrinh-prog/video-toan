@@ -31,9 +31,9 @@ function get(url, hops = 0) {
   });
 }
 const isFont = b => b.length > 10000 && ['00010000', '74727565', '4f54544f'].includes(b.subarray(0, 4).toString('hex'));
-const hasHand = () => {
-  try { return /"family":"VoHand"/.test(fs.readFileSync(path.join(DIR, 'fonts.js'), 'utf8')); } catch { return false; }
-};
+const hasHand = () => [path.join(DIR, 'fonts.js'), path.join(__dirname, 'fonts.js')].some(f => {   // fonts/fonts.js hoặc fonts.js ở gốc
+  try { return /"family":"VoHand"/.test(fs.readFileSync(f, 'utf8')); } catch { return false; }
+});
 
 /** Đảm bảo có fonts/fonts.js chứa font viết tay. Không bao giờ ném lỗi (mất mạng thì dùng font dự phòng). */
 async function ensureFonts() {
