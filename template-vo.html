@@ -444,8 +444,8 @@ const SCENES = {
 
     if (lt >= ts && lt < rv) {                                 // đồng hồ đếm ngược vẽ tay
       const span = rv - ts, rem = rv - lt, pr = rem / span, a = ease((lt - ts) / .2), col = pr > .5 ? C.orange : C.red;
-      const yy = by + bh + 62;
-      ctx.save(); ctx.globalAlpha *= a; ctx.translate(CX, yy); const z = 1 + .05 * Math.sin(lt * 14); ctx.scale(z, z);
+      const yy = by + bh + 62, cdx = yy > 560 ? L + CW - 70 : CX;    // đề dài -> dời đồng hồ sang phải để không đè bong bóng của cú
+      ctx.save(); ctx.globalAlpha *= a; ctx.translate(cdx, yy); const z = 1 + .05 * Math.sin(lt * 14); ctx.scale(z, z);
       ctx.fillStyle = rgba(col, .22); ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 34, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pr); ctx.closePath(); ctx.fill();
       ring(0, 0, 36, 36, 1, C.text, 3, 11);
       hand(String(Math.ceil(pr * Math.max(2, Math.round(span / .75)))), 0, 2, 38, col, 'center', INF); ctx.restore();
