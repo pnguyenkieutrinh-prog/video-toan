@@ -1,9 +1,9 @@
 // Series Hình học & Đường tròn – Tập 2: chứng minh tiếp tuyến, đủ 2 ý (điểm thuộc đường tròn + vuông góc với bán kính)
 // Đề: (O; R), tiếp tuyến MA. Qua A kẻ đường vuông góc OM tại H, cắt (O) tại C (C khác A). Chứng minh MC là tiếp tuyến.
-// OH vuông góc dây AC -> HA = HC; tam giác HAM = HCM -> MA = MC; tam giác OAM = OCM (c.c.c) -> OCM = OAM = 90.
+// Theo Ví dụ 1 tr.101 SGK KNTT tập 1: tam giác OAC cân, đường cao OH là phân giác -> AOM = COM; tam giác OAM = OCM (c.g.c) -> OCM = OAM = 90.
 // Thử sức: OM = 2R -> cos AOM = 1/2 -> AOM = 60 độ (hình h3 vẽ đúng tỉ lệ OM = 2R).
 (() => {
-  const R = 2, mk = (d, view) => { const x = R * R / d, y = Math.sqrt(R * R - x * x); return { pts: { O: [0, 0], M: [d, 0], A: [x, y], C: [x, -y], H: [x, 0] }, view, lab: { O: [-27, -10], M: [8, -28], A: [14, -27], C: [16, 30], H: [-19, 23] } }; };
+  const R = 2, mk = (d, view) => { const x = R * R / d, y = Math.sqrt(R * R - x * x); return { pts: { O: [0, 0], M: [d, 0], A: [x, y], C: [x, -y], H: [x, 0] }, view, lab: { O: [-27, -10], M: [8, -28], A: [14, -27], C: [31, 30], H: [-19, 23] } }; };
   const circ = [-1, 'circ', 'OA'], MA = [-1, 'seg', 'MA'], MO = [-1, 'seg', 'MO'], AC = [-1, 'seg', 'AC', { c: 'orange' }], OA = [-1, 'seg', 'OA'], OC = [-1, 'seg', 'OC'], MC = [-1, 'seg', 'MC', { dash: 1 }], P = [-1, 'pt', 'OMACH'];
   const vA = [-1, 'right', 'OAM', { lab: '' }], vH = [-1, 'right', 'MHC', { lab: '', c: 'orange' }], tk = (t, e, c, n) => [t, 'tick', e, { c, n }];
   window.VIDEO = {
@@ -21,22 +21,22 @@
         ops: [[0, 'circ', 'OA'], [.04, 'pt', 'O'], [.08, 'seg', 'MA'], [.14, 'pt', 'MA'], [.36, 'seg', 'MO'], [.42, 'seg', 'AC', { c: 'orange' }], [.5, 'pt', 'H'], [.52, 'right', 'MHC', { lab: '', c: 'orange' }], [.66, 'pt', 'C'], [.78, 'seg', 'MC', { c: 'red', dash: 1, w: 7 }]],
         lines: [{ t: .06, u: .72, r: [0, 3], s: 'Tiếp tuyến MA' }, { t: .36, u: .72, r: [1, 3], s: 'AC ⊥ OM tại H', c: 'orange' }, { t: .6, u: .72, r: [2, 3], s: 'C thuộc (O)' }, { t: .76, r: [0, 2], s: 'Chứng minh' }, { t: .82, r: [1, 2], s: 'MC là tiếp tuyến', hl: 'hlY' }],
         tts: 'Cho tiếp tuyến M A của đường tròn tâm O. Kẻ A C vuông góc O M tại H, C thuộc đường tròn. Chứng minh M C là tiếp tuyến.' },
-      { type: 'geo', step: 'TRUNG ĐIỂM H', fig: 'h2', keep: true, cheer: 2, pad: .5,
-        ops: [circ, MA, MO, AC, MC, vH, [.04, 'seg', 'OA'], [.24, 'right', 'OAM', { at: [-52, -2] }], [.55, 'seg', 'OH', { c: 'red', w: 8 }], tk(.8, 'HA', 'green', 1), tk(.9, 'HC', 'green', 1), P],
-        lines: [{ t: .04, u: .51, r: [0, 2], s: 'MA là tiếp tuyến' }, { t: .24, u: .51, r: [1, 2], s: '⇒ \\hat{OAM} = 90°', hl: 'hlY' }, { t: .55, r: [0, 2], s: 'OH ⊥ dây AC', c: 'red' }, { t: .8, r: [1, 2], s: '⇒ HA = HC', c: 'green', hl: 'hlG' }],
-        tts: 'M A là tiếp tuyến, nên góc O A M bằng chín mươi độ. O H vuông góc dây A C, nên H A bằng H C.' },
-      { type: 'geo', step: 'CẶP TAM GIÁC 1', fig: 'h2', keep: true, cheer: 2, pad: .5,
-        ops: [[.04, 'poly', 'HAM', { fill: 'rgba(96,165,250,.42)' }], [.2, 'poly', 'HCM', { fill: 'rgba(250,204,21,.46)' }], circ, MA, MO, AC, OA, MC, vA, vH, tk(-1, 'HA', 'green', 1), tk(-1, 'HC', 'green', 1), [.56, 'seg', 'HM', { c: 'purple', w: 8 }], tk(.84, 'MA', 'red', 2), tk(.9, 'MC', 'red', 2), P],
-        lines: [{ t: .04, r: [0, 3], s: 'ΔHAM = ΔHCM' }, { t: .42, r: [1, 3], s: 'HA = HC, HM chung', c: 'purple' }, { t: .82, r: [2, 3], s: '⇒ MA = MC', c: 'red', hl: 'hlY' }],
-        tts: 'Hai tam giác vuông H A M, H C M, có H A bằng H C, chung H M, nên bằng nhau, suy ra M A bằng M C.' },
-      { type: 'geo', step: 'CẶP TAM GIÁC 2', fig: 'h2', keep: true, cheer: 2, pad: .5,
-        ops: [[.04, 'poly', 'OAM', { fill: 'rgba(96,165,250,.42)' }], [.2, 'poly', 'OCM', { fill: 'rgba(250,204,21,.46)' }], circ, MA, MO, [-1, 'seg', 'AC', { c: 'orange', d: 1 }], OA, [.14, 'seg', 'OC'], MC, vA, tk(.36, 'OA', 'green', 3), tk(.4, 'OC', 'green', 3), [.56, 'seg', 'MO', { c: 'purple', w: 8 }], tk(-1, 'MA', 'red', 2), tk(-1, 'MC', 'red', 2), P], dim: 0,
-        lines: [{ t: .34, r: [0, 3], s: 'OA = OC, OM chung', c: 'purple' }, { t: .7, r: [1, 3], s: 'MA = MC', c: 'red' }, { t: .87, r: [2, 3], s: '⇒ ΔOAM = ΔOCM', hl: 'hlB' }],
-        tts: 'Tam giác O A M và O C M, có O A bằng O C, chung O M, M A bằng M C, nên bằng nhau.' },
-      { type: 'geo', step: 'CHỐT ĐỦ 2 Ý', fig: 'h2', keep: true, cheer: .8, pad: 1, dim: -9,
-        ops: [circ, MA, MO, [-1, 'seg', 'AC', { c: 'orange', d: 1 }], OA, OC, [-1, 'seg', 'MC', { dash: 1, till: .78 }], vA, [.1, 'right', 'OCM', { at: [-62, 0] }], [.46, 'ring', 'C', { c: 'green' }], [.6, 'seg', 'OC', { c: 'red', w: 8 }], [.78, 'seg', 'MC', { c: 'red', w: 8 }], P],
-        lines: [{ t: .06, u: .38, r: [0, 2], s: '\\hat{OCM} = \\hat{OAM}' }, { t: .16, u: .38, r: [1, 2], s: '= 90°', c: 'red', hl: 'hlY' }, { t: .42, r: [0, 3], s: '① C thuộc (O)', c: 'green' }, { t: .6, r: [1, 3], s: '② MC ⊥ OC', c: 'red' }, { t: .78, r: [2, 3], s: '⇒ MC là tiếp tuyến', hl: 'hlG' }],
-        tts: 'Vậy góc O C M bằng chín mươi độ. Đủ hai ý, C thuộc đường tròn, M C vuông góc O C, nên M C là tiếp tuyến!' },
+      { type: 'geo', step: 'TAM GIÁC OAC CÂN', fig: 'h2', keep: true, cheer: 2, pad: .6, dim: 0,
+        ops: [[.04, 'poly', 'OAC', { fill: 'rgba(253,224,71,.5)' }], circ, [-1, 'seg', 'MA', { d: 1 }], MO, AC, [-1, 'seg', 'MC', { dash: 1, d: 1 }], [.02, 'seg', 'OA'], [.06, 'seg', 'OC'], vH, tk(.24, 'OA', 'green', 2), tk(.28, 'OC', 'green', 2), [.46, 'seg', 'OH', { c: 'red', w: 8 }], [.72, 'ang', 'AOM', { c: 'blue', r: 40 }], [.78, 'ang', 'COM', { c: 'blue', r: 40 }], P],
+        lines: [{ t: .04, u: .44, r: [0, 2], s: 'ΔOAC cân tại O' }, { t: .22, u: .44, r: [1, 2], s: 'vì OA = OC', c: 'green', hl: 'hlG' }, { t: .46, r: [0, 3], s: 'OH là đường cao', c: 'red' }, { t: .6, r: [1, 3], s: '⇒ cũng là phân giác' }, { t: .74, r: [2, 3], s: '\\hat{AOM} = \\hat{COM}', c: 'blue', hl: 'hlB' }],
+        tts: 'Tam giác O A C cân tại O, vì O A bằng O C. Đường cao O H cũng là phân giác, nên góc A O M bằng góc C O M.' },
+      { type: 'geo', step: 'HAI TAM GIÁC BẰNG NHAU', fig: 'h2', keep: true, cheer: 2, pad: .6, dim: 0,
+        ops: [[.04, 'poly', 'OAM', { fill: 'rgba(96,165,250,.36)' }], [.14, 'poly', 'OCM', { fill: 'rgba(250,204,21,.46)' }], circ, MA, MO, [-1, 'seg', 'AC', { c: 'orange', d: 1 }], OA, OC, MC, tk(-1, 'OA', 'green', 2), tk(-1, 'OC', 'green', 2), [-1, 'ang', 'AOM', { c: 'blue', r: 40 }], [-1, 'ang', 'COM', { c: 'blue', r: 40 }], [.62, 'seg', 'MO', { c: 'purple', w: 8 }], P],
+        lines: [{ t: .02, u: .25, r: [0, 2], s: 'Xét hai tam giác' }, { t: .1, u: .25, r: [1, 2], s: 'OAM và OCM', hl: 'hlY' }, { t: .28, u: .72, r: [0, 3], s: 'OA = OC', c: 'green' }, { t: .42, u: .72, r: [1, 3], s: '\\hat{AOM} = \\hat{COM}', c: 'blue' }, { t: .6, u: .72, r: [2, 3], s: 'OM chung', c: 'purple' }, { t: .74, r: [0, 2], s: 'ΔOAM = ΔOCM', hl: 'hlY' }, { t: .84, r: [1, 2], s: '(c.g.c)', c: 'red' }],
+        tts: 'Tam giác O A M và O C M, có O A bằng O C, hai góc ở O bằng nhau, chung O M, nên bằng nhau theo cạnh góc cạnh.' },
+      { type: 'geo', step: 'GÓC OCM', fig: 'h2', keep: true, cheer: 2, pad: .6, dim: -9,
+        ops: [circ, MA, MO, [-1, 'seg', 'AC', { c: 'orange', d: 1 }], OA, OC, MC, [.04, 'seg', 'MA', { c: 'blue', w: 8 }], [.3, 'right', 'OAM', { at: [-62, 0] }], [.7, 'right', 'OCM', { at: [-62, 0] }], P],
+        lines: [{ t: .04, r: [0, 3], s: 'MA là tiếp tuyến', c: 'blue' }, { t: .3, r: [1, 3], s: '⇒ \\hat{OAM} = 90°' }, { t: .68, r: [2, 3], s: '⇒ \\hat{OCM} = 90°', c: 'red', hl: 'hlY' }],
+        tts: 'M A là tiếp tuyến, nên góc O A M bằng chín mươi độ, suy ra góc O C M cũng bằng chín mươi độ.' },
+      { type: 'geo', step: 'CHỐT ĐỦ 2 Ý', fig: 'h2', keep: true, cheer: .72, pad: 1, dim: -9,
+        ops: [circ, MA, MO, [-1, 'seg', 'AC', { c: 'orange', d: 1 }], OA, OC, [-1, 'seg', 'MC', { dash: 1, till: .72 }], vA, [-1, 'right', 'OCM', { lab: '' }], [.16, 'ring', 'C', { c: 'green' }], [.42, 'seg', 'OC', { c: 'red', w: 8 }], [.7, 'seg', 'MC', { c: 'red', w: 8 }], P],
+        lines: [{ t: .14, r: [0, 3], s: '① C thuộc (O)', c: 'green' }, { t: .42, r: [1, 3], s: '② MC ⊥ OC', c: 'red' }, { t: .7, r: [2, 3], s: '⇒ MC là tiếp tuyến', hl: 'hlG' }],
+        tts: 'Đủ hai ý, C thuộc đường tròn, M C vuông góc O C, nên M C là tiếp tuyến!' },
       { type: 'geo', step: 'THỬ SỨC', fig: 'h3', cheer: 2, pad: .7,
         ops: [circ, MA, MO, OA, vA, [.2, 'seg', 'MO', { c: 'orange', w: 8 }], [.3, 'seg', 'OA', { c: 'blue', w: 8 }], [.5, 'ang', 'AOM', { c: 'red', r: 50, lab: '?' }], [-1, 'pt', 'OMA']],
         lines: [{ t: .18, r: [0, 2], s: 'Nếu OM = 2R', c: 'orange' }, { t: .5, r: [1, 2], s: '\\hat{AOM} = ?', c: 'red', hl: 'hlY' }],
