@@ -49,7 +49,7 @@ for (const f of collect(process.argv.slice(2))) {
       if (!F) err.push(`${w}: không có hình "${s.fig}" trong figs`);
       else {
         (s.ops || []).forEach(o => [...String(o[2])].forEach(q => { if (!(q in F.pts)) err.push(`${w}: điểm "${q}" chưa khai báo trong figs.${s.fig}`); }));
-        (s.ops || []).forEach(o => { if (!['seg', 'diag', 'edge', 'loop', 'poly', 'circle', 'right', 'ring', 'pt'].includes(o[1])) err.push(`${w}: nét vẽ "${o[1]}" không hợp lệ`); });
+        (s.ops || []).forEach(o => { if (!['seg', 'diag', 'edge', 'loop', 'poly', 'circ', 'ang', 'tick', 'circle', 'right', 'ring', 'pt'].includes(o[1])) err.push(`${w}: nét vẽ "${o[1]}" không hợp lệ`); });
       }
     }
     if (s.plot) try {
