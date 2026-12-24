@@ -53,11 +53,11 @@ for (const f of collect(process.argv.slice(2))) {
       }
     }
     if (s.type === 'exam') {                                      // POV chấm thi: dòng phải có trong VIDEO.exam.rows
-      const R = (V.exam || {}).rows || [], K = ['write', 'ring', 'hl', 'strike', 'cross', 'tick', 'note', 'brace', 'dehl', 'score', 'card', 'arrow', 'stamp', 'zoom'];
+      const R = (V.exam || {}).rows || [], K = ['write', 'ring', 'hl', 'strike', 'cross', 'tick', 'note', 'brace', 'dehl', 'score', 'card', 'arrow', 'stamp', 'zoom', 'blank'];
       if (!V.exam) err.push(`${w}: thiếu VIDEO.exam (de, rows)`);
       (s.ops || []).forEach(o => {
         if (!K.includes(o[1])) err.push(`${w}: nét "${o[1]}" không hợp lệ`);
-        else if (['write', 'ring', 'hl', 'strike', 'cross', 'tick', 'note', 'arrow'].includes(o[1]) && !R[o[2]]) err.push(`${w}: dòng ${o[2]} không có trong exam.rows`);
+        else if (['write', 'ring', 'hl', 'strike', 'cross', 'tick', 'note', 'arrow', 'blank'].includes(o[1]) && !R[o[2]]) err.push(`${w}: dòng ${o[2]} không có trong exam.rows`);
         else if (['ring', 'hl', 'arrow'].includes(o[1]) && !R[o[2]].s.includes(o[3])) err.push(`${w}: dòng ${o[2]} không chứa "${o[3]}"`);
         else if (o[1] === 'dehl' && !String(V.exam.de).includes(o[3])) err.push(`${w}: đề không chứa "${o[3]}"`);
       });
