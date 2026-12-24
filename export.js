@@ -1,7 +1,7 @@
 const puppeteer = require('puppeteer');
 const { spawn, spawnSync } = require('child_process');
 const { pathToFileURL } = require('url');
-const path = require('path'), fs = require('fs');
+const path = require('path'), fs = require('fs'), os = require('os');
 const { collect, loadVideo } = require('./lib');
 const { ensureFonts } = require('./tai-font');
 let makeSfx = null; try { ({ makeSfx } = require('./sfx')); } catch { /* chưa có sfx.js thì xuất không tiếng động */ }
@@ -68,19 +68,39 @@ async function renderOne(browser, file) {
   const sfx = process.env.SFX === '0' ? [] : await page.evaluate(() => (window.__sfx ? window.__sfx() : []));
   if (/template-vo/.test(TEMPLATE)) console.log(await page.evaluate(() => !!window.OWL) ? `${name}: ✓ cú giáo viên (owl.js)` : `${name}: ⚠️ thiếu owl.js, dùng cú vẽ tay cũ`);
   const N = Math.round(D * FPS);
-  console.log(`${name}: ${D.toFixed(1)}s, ${N} frame`);
-
-  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-vcodec', 'mjpeg', '-i', '-',
-    '-c:v', 'libx264', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-crf', '20', '-movflags', '+faststart', silent],
-    { stdio: ['pipe', 'inherit', 'inherit'] });
-  const done = new Promise((res, rej) => { ff.on('error', rej); ff.on('close', c => (c === 0 ? res() : rej(new Error('ffmpeg lỗi, mã ' + c)))); });
-
-  for (let i = 0; i < N; i++) {
-    const b64 = await page.evaluate(t => { render(t); return document.getElementById('canvas').toDataURL('image/jpeg', 0.92).split(',')[1]; }, i / FPS);
-    if (!ff.stdin.write(Buffer.from(b64, 'base64'))) await new Promise(r => ff.stdin.once('drain', r));
-    if (i % FPS === 0) process.stdout.write(`\r${name}: ${i}/${N} frame`);
+  // Render song song: chia video thành W đoạn, mỗi đoạn một tab Chrome + một ffmpeg riêng, rồi nối lại (không mã hóa lại).
+  // render(t) chỉ phụ thuộc t nên các đoạn ghép lại giống hệt render tuần tự. WORKERS=1 để quay lại cách cũ.
+  const W = Math.max(1, Math.min(+process.env.WORKERS || Math.min(4, os.cpus().length), Math.ceil(N / (FPS * 2))));
+  console.log(`${name}: ${D.toFixed(1)}s, ${N} frame, ${W} luồng`);
+  const pages = [page];
+  for (let k = 1; k < W; k++) {
+    const pg = await browser.newPage(); pg.on('pageerror', e => { throw e; });
+    await pg.goto(pathToFileURL(TEMPLATE).href + '?export=1&v=' + encodeURIComponent(rel));
+    await pg.waitForFunction('window.__ready === true', { timeout: 15000 });
+    if (timing) await pg.evaluate(tm => window.__applyTiming(tm), timing);
+    pages.push(pg);
   }
-  ff.stdin.end(); await done; await page.close();
+  const parts = [], progress = new Array(W).fill(0), t0 = Date.now();
+  const show = () => process.stdout.write(`\r${name}: ${progress.reduce((a, b) => a + b, 0)}/${N} frame (${((Date.now() - t0) / 1000).toFixed(0)}s)`);
+  await Promise.all(pages.map(async (pg, k) => {
+    const a = Math.floor(N * k / W), b = Math.floor(N * (k + 1) / W), part = path.join('out', `${name}.part${k}.mp4`); parts.push(part);
+    const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-vcodec', 'mjpeg', '-i', '-',
+      '-c:v', 'libx264', '-preset', 'veryfast', '-threads', '1', '-pix_fmt', 'yuv420p', '-crf', '20', part],
+      { stdio: ['pipe', 'inherit', 'inherit'] });
+    const done = new Promise((res, rej) => { ff.on('error', rej); ff.on('close', c => (c === 0 ? res() : rej(new Error('ffmpeg lỗi, mã ' + c)))); });
+    for (let i = a; i < b; i++) {
+      const b64 = await pg.evaluate(t => { render(t); return document.getElementById('canvas').toDataURL('image/jpeg', 0.92).split(',')[1]; }, i / FPS);
+      if (!ff.stdin.write(Buffer.from(b64, 'base64'))) await new Promise(r => ff.stdin.once('drain', r));
+      progress[k] = i - a + 1; if (k === 0 && i % FPS === 0) show();
+    }
+    ff.stdin.end(); await done; await pg.close();
+  }));
+  show();
+  parts.sort((x, y) => +x.match(/part(\d+)/)[1] - +y.match(/part(\d+)/)[1]);
+  const list = path.join('out', name + '.parts.txt');
+  fs.writeFileSync(list, parts.map(f => `file '${path.basename(f)}'`).join('\n'));
+  run('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', '-movflags', '+faststart', silent]);
+  parts.forEach(f => fs.unlinkSync(f)); fs.unlinkSync(list);
 
   if (timing) {
     const sfxFile = sfx.length && makeSfx ? makeSfx(sfx, D, path.join('out', name + '.sfx.wav')) : null;
@@ -95,6 +115,6 @@ async function renderOne(browser, file) {
   const files = collect(process.argv.slice(2));
   if (!files.length) { console.log('Cách dùng: node export.js videos/001.js  hoặc  node export.js videos'); process.exit(1); }
   await ensureFonts();                                           // tự tải font viết tay nếu chưa có
-  const browser = await puppeteer.launch({ args: ['--no-sandbox', '--disable-setuid-sandbox'] });
+  const browser = await puppeteer.launch({ args: ['--no-sandbox', '--disable-setuid-sandbox'], executablePath: process.env.CHROME || undefined });
   try { for (const f of files) await renderOne(browser, f); } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exit(1); });
