@@ -128,11 +128,12 @@ function parseM(src) {
   function grp() { if (src[i] === '{') { i++; const r = seq(); i++; return r; } return []; }
   return seq();
 }
+let MFAM = SANS;                                               // họ chữ của công thức (dòng bài làm chấm thi: chữ viết tay)
 function mLay(nodes, sz, wt) {
   let w = 0, up = sz * .5, dn = sz * .5; const items = [];
   for (const n of nodes) {
     let it;
-    if (n.k === 't') it = { n, w: fit(n.s, sz, wt, INF).w, up: sz * .5, dn: sz * .5 };
+    if (n.k === 't') it = { n, w: fit(n.s, sz, wt, INF, MFAM).w, up: sz * .5, dn: sz * .5 };
     else if (n.k === 'f') {
       const s2 = sz * .86, A = mLay(n.a, s2, wt), B = mLay(n.b, s2, wt), g = sz * .16;
       it = { n, A, B, g, w: Math.max(A.w, B.w) + sz * .3, up: g + A.up + A.dn, dn: g + B.up + B.dn };
@@ -149,7 +150,7 @@ function mDraw(Ly, x, y, color) {
   const { sz, wt } = Ly;
   for (const it of Ly.items) {
     const ix = x + it.x, n = it.n;
-    if (n.k === 't') text(n.s, ix, y, sz, color, 'left', wt, INF);
+    if (n.k === 't') text(n.s, ix, y, sz, color, 'left', wt, INF, MFAM);
     else if (n.k === 'f') {
       mDraw(it.A, ix + (it.w - it.A.w) / 2, y - it.g - it.A.dn, color);
       mDraw(it.B, ix + (it.w - it.B.w) / 2, y + it.g + it.B.up, color);
@@ -996,7 +997,11 @@ function exLayout() {
     if (cur && fit(t, 16, 600, INF).w > maxW) lines.push(w); else lines[lines.length - 1] = t;
   });
   const de0 = EX.top + 50, lh = 22, work = de0 + Math.max(3, lines.length) * lh + 2;
-  return (EX._L = { V: VIDEO.exam, lines, de0, lh, work, rowY: r => work + r * EX.rowH + EX.rowH / 2 });
+  const R = E.rows || [], hs = R.map(r => r.h || (/\\frac/.test(r.s) ? 2 : 1)), top = [work];
+  hs.forEach((h, k) => top.push(top[k] + h * EX.rowH));
+  const cy = k => k < R.length ? top[k] + hs[k] * EX.rowH / 2 : top[R.length] + (k - R.length + .5) * EX.rowH;
+  const rowY = r => { const k = Math.floor(r), f = r - k; return k < 0 ? work + r * EX.rowH + EX.rowH / 2 : cy(k) + (cy(k + 1) - cy(k)) * f; };
+  return (EX._L = { V: VIDEO.exam, lines, de0, lh, work, top, hs, rowY, rowB: r => r < 0 ? work : r < R.length ? top[r + 1] : rowY(r) + EX.rowH / 2 });
 }
 function exChain(i) {                                         // nét đã xong của các cảnh exam liền trước (cùng tờ)
   const S = VIDEO.scenes, out = []; let k = i;
@@ -1004,11 +1009,20 @@ function exChain(i) {                                         // nét đã xong 
   for (let j = k; j < i; j++) (S[j].ops || []).forEach(o => { if (KEEP_OPS.has(o[1])) out.push({ o, d: INF }); });
   return out;
 }
-function exRow(r) {                                           // vị trí chữ của dòng r (tọa độ tờ giấy)
-  const row = (VIDEO.exam.rows || [])[r] || { s: '' }, X = exLayout(), x0 = L + 50 + (row.ind || 0);
-  const f = fit(row.s, EX.fs, 700, L + CW - 58 - x0, HAND);
+function exRow(r) {                                           // vị trí chữ của dòng r (tọa độ tờ giấy); dòng có \frac vẽ thành phân số viết tay
+  const row = (VIDEO.exam.rows || [])[r] || { s: '' }, X = exLayout(), x0 = L + 50 + (row.ind || 0), maxW = L + CW - 58 - x0;
+  const col = row.c === 'green' ? C.green : row.c === 'red' ? C.red : EX.inkS, hh = (X.hs[r] || 1) * EX.rowH;
+  if (/\\(frac|sqrt)/.test(row.s)) {
+    MFAM = HAND; const Ly = mathRow(row.s, EX.fs * 1.2, 700, maxW), sz = Ly.sz; MFAM = SANS;
+    const mw = q => { MFAM = HAND; const w = mLay(parseM(q), sz, 700).w; MFAM = SANS; return w; };
+    const sub = q => { const i0 = row.s.indexOf(q); return i0 < 0 ? null : { x: x0 + mw(row.s.slice(0, i0)), w: mw(q) }; };
+    const draw = () => { MFAM = HAND; mDraw(Ly, x0, X.rowY(r) + 2, col); MFAM = SANS; };
+    return { row, x0, y: X.rowY(r) + 2, size: sz, w: Ly.w, sub, col, hh, ry: Math.min(hh / 2 - 2, (Ly.up + Ly.dn) / 2 + 6), draw };
+  }
+  const f = fit(row.s, EX.fs, 700, maxW, HAND);
   const sub = q => { const i0 = row.s.indexOf(q); return i0 < 0 ? null : { x: x0 + handW(row.s.slice(0, i0), f.size), w: handW(q, f.size) }; };
-  return { row, x0, y: X.rowY(r) + 3, size: f.size, w: f.w, sub, col: row.c === 'green' ? C.green : row.c === 'red' ? C.red : EX.inkS };
+  const y = X.rowY(r) + 3;
+  return { row, x0, y, size: f.size, w: f.w, sub, col, hh, ry: 20, draw: () => hand(row.s, x0, y, f.size, col, 'left', INF) };
 }
 function brace(x, y0, y1, p, col) {
   if (p <= 0) return; const m = (y0 + y1) / 2, w = 10;
@@ -1031,7 +1045,7 @@ function examDraw(s, lt) {
   const all = exChain(i).concat(cur), on = k => all.filter(e => e.o[1] === k && e.d > 0);
   EX.bot = GROUND - 180; BOT = EX.bot;
   // cuộn giấy: dòng mới nhất luôn nằm trong khung
-  const tgt = r => r < 0 ? 0 : Math.max(0, X.rowY(r) + EX.rowH / 2 + 10 - EX.bot);
+  const tgt = r => r < 0 ? 0 : Math.max(0, X.rowB(r) + 10 - EX.bot);
   let mx = -1; all.forEach(e => { if (e.o[1] === 'write' && e.d === INF) mx = Math.max(mx, e.o[2]); });
   let sc = tgt(mx);
   cur.filter(e => e.o[1] === 'write' && e.d !== INF).sort((a, b) => a.o[0] - b.o[0]).forEach(e => { mx = Math.max(mx, e.o[2]); sc += (tgt(mx) - sc) * ease((e.d + .2) / .55); });
@@ -1044,7 +1058,7 @@ function examDraw(s, lt) {
   ctx.save(); ctx.beginPath(); ctx.rect(0, EX.top - 4, W, EX.bot - EX.top + 26); ctx.clip();
   ctx.translate(L + 40, yc); ctx.scale(z, z); ctx.translate(-(L + 40), -yc); ctx.translate(0, -sc);
   // tờ giấy thi
-  const nR = Math.max(9, (VIDEO.exam.rows || []).length), sh = X.rowY(nR) + 30 - EX.top;
+  const nR = (VIDEO.exam.rows || []).length, sh = Math.max(X.rowB(nR - 1), X.rowY(Math.max(nR, 9))) + 30 - EX.top;
   ctx.save(); glow('rgba(60,40,10,.24)', 12, 4); box(L - 6, EX.top + 4, CW + 12, sh, '#FFFEF9', null, 0, 4); noglow(); ctx.restore();
   ctx.strokeStyle = 'rgba(37,99,235,.16)'; ctx.lineWidth = 1;
   for (let y = X.work + EX.rowH; y < EX.top + sh - 10; y += EX.rowH) { ctx.beginPath(); ctx.moveTo(L + 4, y + 8); ctx.lineTo(L + CW - 4, y + 8); ctx.stroke(); }
@@ -1066,12 +1080,12 @@ function examDraw(s, lt) {
   (VIDEO.exam.rows || []).forEach((_, r) => {
     const wr = all.find(e => e.o[1] === 'write' && e.o[2] === r); if (!wr || wr.d <= 0) return;
     const G = exRow(r), mk = k => all.filter(e => e.o[1] === k && e.o[2] === r && e.d > 0);
-    mk('hl').forEach(e => { const b = G.sub(e.o[3]); if (b) { hl(b.x - 4, G.y - 15, b.w + 8, 30, e.d / .35, C[(e.o[4] || {}).c || 'hlY'] || C.hlY, r + 20); seen(e, b.x + b.w / 2, G.y); } });
+    mk('hl').forEach(e => { const b = G.sub(e.o[3]); if (b) { hl(b.x - 4, G.y - G.ry + 5, b.w + 8, G.ry * 2 - 10, e.d / .35, C[(e.o[4] || {}).c || 'hlY'] || C.hlY, r + 20); seen(e, b.x + b.w / 2, G.y); } });
     const dur = Math.min(1.1, .3 + G.row.s.length * .03), p = clamp(wr.d / dur);
-    ctx.save(); ctx.beginPath(); ctx.rect(G.x0 - 6, G.y - 26, (G.w + 12) * p, 52); ctx.clip(); hand(G.row.s, G.x0, G.y, G.size, G.col, 'left', INF); ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.rect(G.x0 - 6, G.y - G.hh / 2 - 4, (G.w + 12) * p, G.hh + 8); ctx.clip(); G.draw(); ctx.restore();
     if (p < 1) { ctx.fillStyle = G.col; ctx.beginPath(); ctx.arc(G.x0 + G.w * p, G.y + 6 + Math.sin(wr.d * 40) * 4, 3, 0, 7); ctx.fill(); }
     seen(wr, G.x0 + G.w * p, G.y);
-    mk('ring').forEach(e => { const b = G.sub(e.o[3]); if (b) { ring(b.x + b.w / 2, G.y, b.w / 2 + 11, 20, e.d / .45, C.red, 3.4, r * 7 + b.x); seen(e, b.x + b.w / 2, G.y); } });
+    mk('ring').forEach(e => { const b = G.sub(e.o[3]); if (b) { ring(b.x + b.w / 2, G.y, b.w / 2 + 11, G.ry, e.d / .45, C.red, 3.4, r * 7 + b.x); seen(e, b.x + b.w / 2, G.y); } });
     mk('strike').forEach(e => { hline(G.x0 - 6, G.y + 7, G.x0 + G.w + 6, G.y - 7, e.d / .4, C.red, 3.8, r + 50, 3); seen(e, G.x0 + G.w / 2, G.y); });
     let ex = G.x0 + G.w + 14;
     mk('cross').forEach(e => { cross(ex + 12, G.y, 10, e.d / .35, C.red, 4.5); seen(e, ex + 12, G.y); ex += 34; });
@@ -1082,12 +1096,13 @@ function examDraw(s, lt) {
   // thẻ ghi chú, mũi tên, con dấu (chỉ trong cảnh hiện tại)
   let cardBox = null;
   cur.filter(e => e.o[1] === 'card' && e.d > 0).forEach(e => {
-    const ls = e.o[3], gap = ((e.o[4] || {}).gap ?? .2) * au, fs = 21, cw = Math.min(250, Math.max(...ls.map(l => fit(l, fs, 800, INF).w)) + 34), ch = 24 + ls.length * 34;
+    const ls = e.o[3], gap = ((e.o[4] || {}).gap ?? .2) * au, fs = 21, lw_ = l => /\\frac/.test(l) ? mathRow(l, fs, 800, INF).w : fit(l, fs, 800, INF).w, cw = Math.min(270, Math.max(...ls.map(lw_)) + 34);
+    const lh_ = ls.map(l => /\\frac/.test(l) ? 54 : 34), ch = 24 + lh_.reduce((a, b) => a + b, 0), ly_ = lh_.map((h, k) => lh_.slice(0, k).reduce((a, b) => a + b, 0) + h / 2 - (ch - 24) / 2);
     const x = L + CW - cw + 4, y = X.rowY(e.o[2]) - ch / 2; cardBox = { x, y, w: cw, h: ch };
     pop(x + cw / 2, y + ch / 2, back(e.d / .4), () => {
       sticky(x, y, cw, ch, C.stY, .03);
       ctx.save(); ctx.translate(x + cw / 2, y + ch / 2); ctx.rotate(.03);
-      ls.forEach((l, k) => { const dk = e.d - k * gap; if (dk <= 0) return; ctx.save(); ctx.globalAlpha *= ease(dk / .25); text(l, 0, (k - (ls.length - 1) / 2) * 34, fs, C.ink, 'center', 800, cw - 16); ctx.restore(); if (dk < 1.2) lk = scr(x + cw / 2, y + 12 + k * 34 + 17); });
+      ls.forEach((l, k) => { const dk = e.d - k * gap; if (dk <= 0) return; ctx.save(); ctx.globalAlpha *= ease(dk / .25); text(l, 0, ly_[k], fs, C.ink, 'center', 800, cw - 16); ctx.restore(); if (dk < 1.2) lk = scr(x + cw / 2, y + ch / 2 + ly_[k]); });
       ctx.restore();
     });
   });
@@ -1703,6 +1718,7 @@ function drawOwl(t) {
     const aim = LOOK ? clamp((LOOK[1] - 380) / 900, -.12, .14) : 0;
     A.arm = dir * (aim + .03 + hit * .2) + Math.sin(t * 3.3) * .035 + Math.sin(t * 8) * .02 * (P.talk ? 1 : 0);
   }
+  if (v4) A.arm = clamp(A.arm, -.2, .12);                   // cú v4: tay chỉ xoay vừa phải, xoay mạnh sẽ kéo lệch hình bàn tay
   A.tas = clamp(vy / 900, -.35, .35) + Math.sin(t * 3.1) * .09 - A.head * 1.2; if (key !== 'b') A.tas *= .55;
   // khẩu hình
   const sil = !P.talk || (P.ty === 'trap' && lt < .35);
