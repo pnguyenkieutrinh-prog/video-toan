@@ -1113,6 +1113,7 @@ function examDraw(s, lt) {
   // chú thích mở đầu (POV)
   if (s.caption) {
     const ls = s.caption.split('\n'), h = ls.length > 1 ? 140 : 72, y0 = 152;
+    ctx.save(); ctx.fillStyle = 'rgba(255,254,249,.94)'; ctx.fillRect(L - 4, EX.top + 4, CW + 8, y0 + h + 2 - EX.top); ctx.restore();   // che phần đề lấp ló sau chú thích POV
     pop(CX, y0 + h / 2, back((lt + .35) / .35), () => {
       sticky(L + 4, y0, CW - 8, h, C.stY, -.02);
       ctx.save(); ctx.translate(CX, y0 + h / 2); ctx.rotate(-.02);
