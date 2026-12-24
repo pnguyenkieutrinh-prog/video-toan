@@ -2,7 +2,7 @@
 // Đề: làm chung 4 giờ xong; làm riêng, đội I xong sớm hơn đội II 6 giờ.
 // Gọi t (giờ) là thời gian đội I làm riêng, t > 0; đội II: t + 6.  1/t + 1/(t + 6) = 1/4  ->  4(t + 6) + 4t = t(t + 6)
 // -> t² − 2t − 24 = 0 -> t = 6 (nhận), t = −4 (loại). Đội I: 6 giờ, đội II: 12 giờ. Thử: 1/6 + 1/12 = 3/12 = 1/4.
-// Thử sức: chênh 15 giờ -> t² + 7t − 60 = 0 -> t = 5 (nhận), t = −12 (loại): đội I 5 giờ, đội II 20 giờ (1/5 + 1/20 = 1/4).
+// Thử sức (vẫn làm chung 4 giờ): chênh 15 giờ -> t² + 7t − 60 = 0 -> t = 5 (nhận), t = −12 (loại): đội I 5 giờ, đội II 20 giờ (1/5 + 1/20 = 1/4).
 // Sửa so với kịch bản Gemini: dòng sai "1/x + 1/y = 4" giữ lại nhưng lời đọc nói đúng lỗi (vế trái là phần việc 1 giờ, vế phải là 4 giờ);
 // dùng 1 ẩn t như cách lập phương trình (điều kiện t > 0, loại nghiệm âm) thay cho x, y với hai điều kiện không thống nhất;
 // câu thử sức "làm chung 6 giờ" ra nghiệm vô tỉ (Δ' = 45) nên đổi thành "chênh 15 giờ".
@@ -46,7 +46,7 @@ window.VIDEO = {
     { type: 'exam', step: 'THỬ LẠI', keep: true, pad: 1.2, cheer: .96, say: 'Khớp luôn!', sayAt: .97,
       ops: [[.08, 'write', 9], [.9, 'tick', 9]],
       tts: 'Thử lại, một phần sáu cộng một phần mười hai, bằng ba phần mười hai, đúng một phần tư. Khớp!' },
-    { type: 'outro', answerLabel: 'Thử sức', answer: 'Đội I sớm hơn đội II 15 giờ\nMỗi đội làm riêng bao lâu?', grade: false, cta: 'Comment đáp án nhé!', follow: 'Lưu lại để ôn thi vào 10',
-      tts: 'Thử sức, đội một xong sớm hơn đội hai mười lăm giờ, thì mỗi đội làm riêng mất bao lâu? Comment đáp án nhé!' }
+    { type: 'outro', answerLabel: 'Thử sức', answer: 'Vẫn chung 4 giờ, đội I sớm hơn 15 giờ\nMỗi đội làm riêng bao lâu?', grade: false, cta: 'Comment đáp án nhé!', follow: 'Lưu lại để ôn thi vào 10',
+      tts: 'Thử sức, vẫn làm chung bốn giờ, nhưng đội một sớm hơn đội hai mười lăm giờ, mỗi đội làm bao lâu? Comment nhé!' }
   ]
 };
