@@ -1440,44 +1440,98 @@ function gridDraw(s, lt) {
   });
   BOT = y; look(lk[0], lk[1]);
 }
-/* hình khối nét bản vẽ (s.shape 'cyl'): s.draw [lúc đầu, lúc cuối] vẽ dần, s.lr / s.lh nhãn bán kính, chiều cao,
-   s.hl [lúc, 'side' | 'base'] tô mặt, s.unroll lúc trải mặt xung quanh thành hình chữ nhật (s.uw, s.uh nhãn hai cạnh), s.lines, s.tick */
+/* hình khối nét bản vẽ: s.shape 'cyl' | 'cone' | 'ball'. s.draw [lúc đầu, lúc cuối] vẽ dần ([-1,-1] hiện sẵn);
+   s.lr bán kính, s.lh chiều cao, s.ll đường sinh (nón), s.ld đường kính (thước đo phía trên);
+   s.hl [lúc, kiểu]: trụ 'base' | 'side' | 'rise' (s.rise [a, b] mực nước theo phần chiều cao), nón 'tri' | 'side', cầu 'surf' | 'great';
+   s.unroll (trụ) lúc trải mặt xung quanh thành hình chữ nhật, s.uw nhãn cạnh trên, s.uh chữ trong hình; s.lines, s.tick */
 function solidDraw(s, lt) {
-  const au = s.audio || s.dur, T = x => x == null || x < 0 ? -INF : .25 + x * au, ink = '#FFFFFF', acc = '#FFD45A';
-  const cx = L + 130, ty0 = 240, rx = 100, ry = 26, HH = 262, by = ty0 + HH;
+  const au = s.audio || s.dur, T = x => x == null || x < 0 ? -INF : .25 + x * au, ink = '#FFFFFF', acc = '#FFD45A', shp = s.shape || 'cyl';
+  const cx = L + 130, ty0 = 240, rx = 100, ry = 26, HH = 262, by = ty0 + HH, R = 128, cy = ty0 + HH / 2, gy = R * .27;
   const p = s.draw && s.draw[0] >= 0 ? clamp((lt - T(s.draw[0])) / Math.max(.3, T(s.draw[1]) - T(s.draw[0]))) : 1, seg = (a, b) => clamp((p - a) / (b - a));
-  let lk = [cx, ty0 + HH / 2];
+  let lk = [cx, cy];
   ctx.save(); ctx.lineCap = ctx.lineJoin = 'round';
-  const hk = s.hl && lt > T(s.hl[0]) ? ease((lt - T(s.hl[0])) / .4) : 0;
-  if (hk > 0 && s.hl[1] === 'side') { ctx.fillStyle = rgba(acc, .3 * hk); ctx.beginPath(); ctx.ellipse(cx, by, rx, ry, 0, 0, Math.PI); ctx.lineTo(cx - rx, ty0); ctx.ellipse(cx, ty0, rx, ry, 0, Math.PI, 0, true); ctx.closePath(); ctx.fill(); }
-  if (hk > 0 && s.hl[1] === 'base') { ctx.fillStyle = rgba(acc, .35 * hk); ctx.beginPath(); ctx.ellipse(cx, ty0, rx, ry, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(cx, by, rx, ry, 0, 0, 7); ctx.fill(); }
-  ctx.strokeStyle = ink; ctx.lineWidth = 4;
-  const e1 = seg(0, .3); if (e1 > 0) { ctx.beginPath(); ctx.ellipse(cx, ty0, rx, ry, 0, Math.PI, Math.PI + Math.PI * 2 * e1); ctx.stroke(); if (e1 < 1) lk = [cx, ty0]; }
-  const e2 = seg(.3, .55); if (e2 > 0) { ctx.beginPath(); ctx.moveTo(cx - rx, ty0); ctx.lineTo(cx - rx, ty0 + HH * e2); ctx.moveTo(cx + rx, ty0); ctx.lineTo(cx + rx, ty0 + HH * e2); ctx.stroke(); if (e2 < 1) lk = [cx, ty0 + HH * e2]; }
-  const e3 = seg(.55, .8); if (e3 > 0) {
-    ctx.beginPath(); ctx.ellipse(cx, by, rx, ry, 0, Math.PI, Math.PI - Math.PI * e3, true); ctx.stroke();
-    ctx.save(); ctx.setLineDash([9, 8]); ctx.globalAlpha *= .6; ctx.beginPath(); ctx.ellipse(cx, by, rx, ry, 0, Math.PI, Math.PI + Math.PI * e3); ctx.stroke(); ctx.restore();
-    if (e3 < 1) lk = [cx, by]; }
-  const e4 = seg(.8, 1);
-  if (e4 > 0) {                                                       // bán kính + chiều cao
-    ctx.save(); ctx.globalAlpha *= e4; ctx.strokeStyle = acc; ctx.fillStyle = acc; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(cx, ty0, 4.5, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(cx, ty0); ctx.lineTo(cx + rx, ty0); ctx.stroke();
-    if (s.lr) text(s.lr, cx + rx / 2, ty0 - 38, 22, acc, 'center', 900, 160);
-    const hx = cx + rx + 26; ctx.beginPath(); ctx.moveTo(hx, ty0); ctx.lineTo(hx, by); ctx.moveTo(hx - 8, ty0); ctx.lineTo(hx + 8, ty0); ctx.moveTo(hx - 8, by); ctx.lineTo(hx + 8, by); ctx.stroke();
-    if (s.lh) { ctx.save(); ctx.translate(hx + 20, ty0 + HH / 2); ctx.rotate(-Math.PI / 2); text(s.lh, 0, 0, 22, acc, 'center', 900, 200); ctx.restore(); }
-    ctx.restore(); if (e4 < 1) lk = [cx + rx / 2, ty0];
-  }
-  if (s.unroll != null && lt > T(s.unroll)) {                         // trải mặt xung quanh
-    const d = lt - T(s.unroll), u = ease(d / 1.1), x0 = cx + rx + 76, Wd = Math.min(L + CW - 14 - x0, 196) * u;
-    ctx.save(); ctx.setLineDash([10, 7]); ctx.strokeStyle = acc; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx + 10, ty0 + ry - 2); ctx.lineTo(cx + 10, by + ry - 2); ctx.stroke(); ctx.restore();
-    ctx.fillStyle = rgba(acc, .22); ctx.fillRect(x0, ty0, Wd, HH); ctx.strokeStyle = acc; ctx.lineWidth = 4; ctx.strokeRect(x0, ty0, Wd, HH);
-    if (u > .95) { const a = ease((d - 1.05) / .3); ctx.save(); ctx.globalAlpha *= a;
-      if (s.uw) text(s.uw, x0 + Wd / 2, ty0 - 24, 22, acc, 'center', 900, Wd + 30);
-      if (s.uh) text(s.uh, x0 + Wd / 2, ty0 + HH / 2, 22, '#FFFFFF', 'center', 900, Wd - 10); ctx.restore(); }
-    if (d < 1.4) lk = [x0 + Wd, ty0 + HH / 2];
+  const hk = s.hl && lt > T(s.hl[0]) ? ease((lt - T(s.hl[0])) / .4) : 0, hkind = s.hl && s.hl[1];
+  const cylPath = (y1, y2) => { ctx.beginPath(); ctx.ellipse(cx, y1, rx, ry, 0, 0, Math.PI); ctx.lineTo(cx - rx, y2); ctx.ellipse(cx, y2, rx, ry, 0, Math.PI, 0, true); ctx.closePath(); };
+  const dash = (f) => { ctx.save(); ctx.setLineDash([9, 8]); ctx.globalAlpha *= .6; f(); ctx.restore(); };
+  const rotText = (t, x, y, ang, col) => { ctx.save(); ctx.translate(x, y); ctx.rotate(ang); text(t, 0, 0, 22, col || acc, 'center', 900, 220); ctx.restore(); };
+  const dimV = (x, y1, y2, lab) => { ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x, y2); ctx.moveTo(x - 8, y1); ctx.lineTo(x + 8, y1); ctx.moveTo(x - 8, y2); ctx.lineTo(x + 8, y2); ctx.stroke(); if (lab) rotText(lab, x + 20, (y1 + y2) / 2, -Math.PI / 2); };
+  const dimH = (x1, x2, y, lab) => { ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.moveTo(x1, y - 8); ctx.lineTo(x1, y + 8); ctx.moveTo(x2, y - 8); ctx.lineTo(x2, y + 8); ctx.stroke(); if (lab) text(lab, (x1 + x2) / 2, y - 22, 22, acc, 'center', 900, 260); };
+  if (shp === 'cyl') {
+    if (hk > 0 && hkind === 'side') { ctx.fillStyle = rgba(acc, .3 * hk); cylPath(by, ty0); ctx.fill(); }
+    if (hk > 0 && hkind === 'base') { ctx.fillStyle = rgba(acc, .35 * hk); ctx.beginPath(); ctx.ellipse(cx, ty0, rx, ry, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(cx, by, rx, ry, 0, 0, 7); ctx.fill(); }
+    if (hkind === 'rise' && s.rise) {                                   // nước trong bể + phần nước dâng
+      const ya = by - HH * s.rise[0], yb = by - HH * (s.rise[0] + (s.rise[1] - s.rise[0]) * hk);
+      ctx.fillStyle = 'rgba(120,200,255,.28)'; cylPath(by, ya); ctx.fill();
+      if (hk > 0) { ctx.fillStyle = rgba(acc, .42); cylPath(ya, yb); ctx.fill(); ctx.strokeStyle = acc; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(cx, yb, rx, ry, 0, 0, 7); ctx.stroke(); }
+      ctx.strokeStyle = 'rgba(160,215,255,.9)'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(cx, ya, rx, ry, 0, 0, 7); ctx.stroke();
+      if (hk > .6 && s.lrise) { ctx.save(); ctx.globalAlpha *= clamp((hk - .6) / .4); ctx.strokeStyle = acc; ctx.lineWidth = 3; const xx = cx - rx - 22; ctx.beginPath(); ctx.moveTo(xx, ya); ctx.lineTo(xx, yb); ctx.moveTo(xx - 7, ya); ctx.lineTo(xx + 7, ya); ctx.moveTo(xx - 7, yb); ctx.lineTo(xx + 7, yb); ctx.stroke(); ctx.restore(); text(s.lrise, cx + rx + 16, (ya + yb) / 2, 22, acc, 'left', 900, 180); }
+    }
+    ctx.strokeStyle = ink; ctx.lineWidth = 4;
+    const e1 = seg(0, .3); if (e1 > 0) { ctx.beginPath(); ctx.ellipse(cx, ty0, rx, ry, 0, Math.PI, Math.PI + Math.PI * 2 * e1); ctx.stroke(); if (e1 < 1) lk = [cx, ty0]; }
+    const e2 = seg(.3, .55); if (e2 > 0) { ctx.beginPath(); ctx.moveTo(cx - rx, ty0); ctx.lineTo(cx - rx, ty0 + HH * e2); ctx.moveTo(cx + rx, ty0); ctx.lineTo(cx + rx, ty0 + HH * e2); ctx.stroke(); if (e2 < 1) lk = [cx, ty0 + HH * e2]; }
+    const e3 = seg(.55, .8); if (e3 > 0) {
+      ctx.beginPath(); ctx.ellipse(cx, by, rx, ry, 0, Math.PI, Math.PI - Math.PI * e3, true); ctx.stroke();
+      dash(() => { ctx.beginPath(); ctx.ellipse(cx, by, rx, ry, 0, Math.PI, Math.PI + Math.PI * e3); ctx.stroke(); });
+      if (e3 < 1) lk = [cx, by]; }
+    const e4 = seg(.8, 1);
+    if (e4 > 0) {
+      ctx.save(); ctx.globalAlpha *= e4; ctx.strokeStyle = acc; ctx.fillStyle = acc; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(cx, ty0, 4.5, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(cx, ty0); ctx.lineTo(cx + rx, ty0); ctx.stroke();
+      if (s.ld) { dimH(cx - rx, cx + rx, ty0 - ry - 16, s.ld); if (s.lr) text(s.lr, cx + rx / 2, ty0 + ry + 18, 20, acc, 'center', 900, 120); }
+      else if (s.lr) text(s.lr, cx + rx / 2, ty0 - 38, 22, acc, 'center', 900, 160);
+      if (s.lh) dimV(cx + rx + 26, ty0, by, s.lh);
+      ctx.restore(); if (e4 < 1) lk = [cx + rx / 2, ty0];
+    }
+    if (s.unroll != null && lt > T(s.unroll)) {                         // trải mặt xung quanh
+      const d = lt - T(s.unroll), u = ease(d / 1.1), x0 = cx + rx + 76, Wd = Math.min(L + CW - 6 - x0, 196) * u;
+      ctx.save(); ctx.setLineDash([10, 7]); ctx.strokeStyle = acc; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx + 10, ty0 + ry - 2); ctx.lineTo(cx + 10, by + ry - 2); ctx.stroke(); ctx.restore();
+      ctx.fillStyle = rgba(acc, .22); ctx.fillRect(x0, ty0, Wd, HH); ctx.strokeStyle = acc; ctx.lineWidth = 4; ctx.strokeRect(x0, ty0, Wd, HH);
+      if (u > .95) { const a = ease((d - 1.05) / .3); ctx.save(); ctx.globalAlpha *= a;
+        if (s.uw) text(s.uw, x0 + Wd / 2, ty0 - 24, 22, acc, 'center', 900, Wd + 30);
+        if (s.uh) text(s.uh, x0 + Wd / 2, ty0 + HH / 2, 22, '#FFFFFF', 'center', 900, Wd - 10); ctx.restore(); }
+      if (d < 1.4) lk = [x0 + Wd, ty0 + HH / 2];
+    }
+  } else if (shp === 'cone') {
+    const B = [cx + rx, by], A = [cx - rx, by], S = [cx, ty0];
+    if (hk > 0 && hkind === 'side') { ctx.fillStyle = rgba(acc, .3 * hk); ctx.beginPath(); ctx.moveTo(...S); ctx.lineTo(...A); ctx.ellipse(cx, by, rx, ry, 0, Math.PI, 0, true); ctx.closePath(); ctx.fill(); }
+    if (hk > 0 && hkind === 'tri') { ctx.fillStyle = rgba(acc, .38 * hk); ctx.beginPath(); ctx.moveTo(...S); ctx.lineTo(cx, by); ctx.lineTo(...B); ctx.closePath(); ctx.fill(); }
+    ctx.strokeStyle = ink; ctx.lineWidth = 4;
+    const e1 = seg(0, .35); if (e1 > 0) {
+      ctx.beginPath(); ctx.ellipse(cx, by, rx, ry, 0, Math.PI, Math.PI - Math.PI * e1, true); ctx.stroke();
+      dash(() => { ctx.beginPath(); ctx.ellipse(cx, by, rx, ry, 0, Math.PI, Math.PI + Math.PI * e1); ctx.stroke(); });
+      if (e1 < 1) lk = [cx, by]; }
+    const e2 = seg(.35, .7); if (e2 > 0) { ctx.beginPath(); ctx.moveTo(...S); ctx.lineTo(S[0] + (A[0] - S[0]) * e2, S[1] + (A[1] - S[1]) * e2); ctx.moveTo(...S); ctx.lineTo(S[0] + (B[0] - S[0]) * e2, S[1] + (B[1] - S[1]) * e2); ctx.stroke(); if (e2 < 1) lk = [cx, ty0 + HH * e2]; }
+    const e4 = seg(.7, 1);
+    if (e4 > 0) {
+      ctx.save(); ctx.globalAlpha *= e4; ctx.strokeStyle = acc; ctx.fillStyle = acc; ctx.lineWidth = 3;
+      ctx.save(); ctx.setLineDash([8, 7]); ctx.beginPath(); ctx.moveTo(...S); ctx.lineTo(cx, by); ctx.stroke(); ctx.restore();
+      ctx.beginPath(); ctx.moveTo(cx, by); ctx.lineTo(...B); ctx.stroke(); ctx.beginPath(); ctx.arc(cx, by, 4.5, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(...S, 4.5, 0, 7); ctx.fill();
+      ctx.lineWidth = 2.5; ctx.strokeRect(cx, by - 14, 14, 14);
+      if (s.lr) text(s.lr, cx + rx / 2 + 6, by + ry + 18, 21, acc, 'center', 900, 130);
+      if (s.lh) rotText(s.lh, cx - 18, (ty0 + by) / 2 + 30, -Math.PI / 2);
+      if (s.ll) { const ang = Math.atan2(B[1] - S[1], B[0] - S[0]); rotText(s.ll, (S[0] + B[0]) / 2 + 24, (S[1] + B[1]) / 2 - 8, ang); }
+      ctx.restore(); if (e4 < 1) lk = [cx + rx / 2, by];
+    }
+  } else {                                                              // hình cầu
+    if (hk > 0 && hkind === 'surf') { ctx.fillStyle = rgba(acc, .3 * hk); ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill(); }
+    if (hk > 0 && hkind === 'great') { ctx.fillStyle = rgba(acc, .42 * hk); ctx.beginPath(); ctx.ellipse(cx, cy, R, gy, 0, 0, 7); ctx.fill(); }
+    ctx.strokeStyle = ink; ctx.lineWidth = 4;
+    const e1 = seg(0, .45); if (e1 > 0) { ctx.beginPath(); ctx.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * e1); ctx.stroke(); if (e1 < 1) lk = [cx + R * Math.cos(-Math.PI / 2 + Math.PI * 2 * e1), cy + R * Math.sin(-Math.PI / 2 + Math.PI * 2 * e1)]; }
+    const e2 = seg(.45, .75); if (e2 > 0) {
+      ctx.beginPath(); ctx.ellipse(cx, cy, R, gy, 0, Math.PI, Math.PI - Math.PI * e2, true); ctx.stroke();
+      dash(() => { ctx.beginPath(); ctx.ellipse(cx, cy, R, gy, 0, Math.PI, Math.PI + Math.PI * e2); ctx.stroke(); });
+      if (e2 < 1) lk = [cx, cy + gy]; }
+    const e4 = seg(.75, 1);
+    if (e4 > 0) {
+      ctx.save(); ctx.globalAlpha *= e4; ctx.strokeStyle = acc; ctx.fillStyle = acc; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + R * .8, cy - R * .6); ctx.stroke();
+      if (s.lr) text(s.lr, cx + R * .32, cy - R * .52, 22, acc, 'center', 900, 140);
+      if (s.ld) dimH(cx - R, cx + R, cy - R - 14, s.ld);
+      ctx.restore(); if (e4 < 1) lk = [cx + R * .4, cy - R * .3];
+    }
   }
   ctx.restore();
-  let y = by + 56; (s.lines || []).forEach(([t, l], k) => {
+  let y = by + (shp === 'cone' ? 80 : 56); (s.lines || []).forEach(([t, l], k) => {
     const hgt = /\\frac/.test(l) ? 62 : 44, d = lt - T(t); y += hgt / 2;
     if (d > 0) {
       ctx.save(); ctx.beginPath(); ctx.rect(L, y - hgt / 2, 30 + (CW - 30) * ease(d / .6), hgt); ctx.clip();
@@ -1503,6 +1557,10 @@ function quizTop(top, ty, a, lt) {
     if (ic === 'cyl') { ctx.save(); ctx.strokeStyle = C.blue; ctx.lineWidth = 3.5; ctx.fillStyle = rgba(C.blue, .12); const x = L + 66, y0 = ty + 26, rx = 30, ry = 9, hh = 62;
       ctx.beginPath(); ctx.ellipse(x, y0 + hh, rx, ry, 0, 0, Math.PI); ctx.lineTo(x - rx, y0); ctx.ellipse(x, y0, rx, ry, 0, Math.PI, 0, true); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.beginPath(); ctx.ellipse(x, y0, rx, ry, 0, 0, 7); ctx.stroke(); ctx.restore(); }
+    if (ic === 'cone') { ctx.save(); ctx.strokeStyle = C.blue; ctx.lineWidth = 3.5; ctx.fillStyle = rgba(C.blue, .12); const x = L + 66, y0 = ty + 22, rx = 30, ry = 9, hh = 66;
+      ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x - rx, y0 + hh); ctx.ellipse(x, y0 + hh, rx, ry, 0, Math.PI, 0, true); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
+    if (ic === 'ball') { ctx.save(); ctx.strokeStyle = C.blue; ctx.lineWidth = 3.5; ctx.fillStyle = rgba(C.blue, .12); const x = L + 66, y0 = ty + 58, r = 36;
+      ctx.beginPath(); ctx.arc(x, y0, r, 0, 7); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.ellipse(x, y0, r, 10, 0, 0, Math.PI); ctx.stroke(); ctx.restore(); }
     if (ic === 'cards') (top.nums || [1, 2, 3, 4]).forEach((v, k, A) => { const x = L + 20 + k * (78 / A.length), r = (k - (A.length - 1) / 2) * .16; ctx.save(); ctx.translate(x + 15, ty + 60); ctx.rotate(r); box(-15, -24, 30, 48, '#fff', C.purple, 2.6, 6); text(String(v), 0, 1, 22, C.purple, 'center', 900, 26); ctx.restore(); });
     const ls = top.lines, lh = 38, y0 = ty + hh / 2 - 6 - (ls.length - 1) * lh / 2;
     ls.forEach((l, k) => text(l, L + iw + (CW - iw) / 2, y0 + k * lh, k ? 24 : 26, k ? C.text : C.ink, 'center', 800, CW - iw - 24));
@@ -2288,7 +2346,7 @@ window.__sfx = () => {
     else if (ty === 'chart') { const T = x => .25 + x * s.audio, n = VIDEO.data.vals.length; if (s.grow && s.grow[0] >= 0) for (let k = 0; k < n; k++) on(T(s.grow[0]) + (T(s.grow[1]) - T(s.grow[0])) * k / n, 'pop', .45);
       (s.lines || []).forEach(([t]) => on(T(t), 'write', .6)); if (s.tick) on(T(s.tick[0]), 'ding', .7); if (s.pct != null) on(T(s.pct), 'pop', .6); }
     else if (ty === 'solid') { const T = x => .25 + x * s.audio; if (s.draw && s.draw[0] >= 0) [0, .3, .55, .8].forEach(f => on(T(s.draw[0]) + (T(s.draw[1]) - T(s.draw[0])) * f, 'write', .5));
-      if (s.unroll != null) on(T(s.unroll), 'pop', .7); if (s.hl) on(T(s.hl[0]), 'ding', .6); (s.lines || []).forEach(([t]) => on(T(t), 'write', .6)); if (s.tick) on(T(s.tick[0]), 'ding', .7); }
+      if (s.unroll != null) on(T(s.unroll), 'pop', .7); if (s.hl && s.hl[0] >= 0) on(T(s.hl[0]), 'ding', .6); (s.lines || []).forEach(([t]) => on(T(t), 'write', .6)); if (s.tick) on(T(s.tick[0]), 'ding', .7); }
     else if (ty === 'grid') { const T = x => .25 + x * s.audio, N = s.r.length * s.c.length; if (s.fill && s.fill[0] >= 0) for (let k = 0; k < N; k += Math.max(1, Math.round(N / 8))) on(T(s.fill[0]) + (T(s.fill[1]) - T(s.fill[0])) * k / N, 'tap', .4);
       if (s.diag != null && s.diag >= 0) on(T(s.diag), 'write', .7); (s.hl || []).forEach(([t]) => on(T(t), 'ding', .6)); if (s.badge) on(T(s.badge[0]), 'pop', .7); (s.lines || []).forEach(([t]) => on(T(t), 'write', .6)); if (s.tick) on(T(s.tick[0]), 'ding', .7); }
     else if (ty === 'exam') { const M = { write: 'write', ring: 'write', hl: 'write', strike: 'write', cross: 'tap', tick: 'ding', note: 'write', brace: 'write', score: 'ding', dehl: 'write', card: 'pop', arrow: 'write', stamp: 'stamp' }; (s.ops || []).forEach(o => { if (o[0] >= 0 && M[o[1]]) on(.25 + o[0] * s.audio, M[o[1]], o[1] === 'tick' ? .6 : .7); }); if (s.caption) on(.05, 'pop'); }
