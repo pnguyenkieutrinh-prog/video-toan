@@ -1382,7 +1382,7 @@ function chartPie(s, lt) {
    s.diag (lúc gạch các ô trùng nhau), s.hl [[lúc, [[i, j], …], 'green'|'orange']], s.badge [lúc, 'chữ'], s.lines, s.tick */
 function gridDraw(s, lt) {
   const au = s.audio || s.dur, T = x => x == null || x < 0 ? -INF : .25 + x * au, R = s.r, Cc = s.c, nr = R.length, nc = Cc.length;
-  const hc = 74, hr = 44, gx = L + 10, gy = 176, cw_ = (CW - 20 - hc) / nc, ch = Math.min(62, 300 / nr), gh = hr + ch * nr;
+  const hc = 74, hr = 44, gx = L + 10, gy = 176, cw_ = (CW - 20 - hc) / nc, ch = Math.min(nr <= 2 ? 84 : 62, 300 / nr), gh = hr + ch * nr;
   const f0 = s.fill ? T(s.fill[0]) : -INF, f1 = s.fill ? T(s.fill[1]) : -INF, ft = (i, j) => f0 + (f1 - f0) * (i * nc + j) / (nr * nc), pre = !s.fill || s.fill[0] < 0;
   card(L, gy - 12, CW, gh + 24, 0, false);
   ctx.fillStyle = rgba(C.blue, .08); ctx.fillRect(gx, gy, CW - 20, hr); ctx.fillRect(gx, gy, hc, gh);
@@ -1399,8 +1399,8 @@ function gridDraw(s, lt) {
     const x = gx + hc + j * cw_, y = gy + hr + i * ch, d = lt - ft(i, j), p = pre ? 1 : back(d / .25); if (p <= 0) return;
     const isD = a === b && lt > dg, dd = lt - dg;
     HL.forEach(([t, cells, col], q) => { if (lt > t && cells.some(([u, w]) => u === i && w === j)) { const e = lt - t; box(x + 3, y + 3, cw_ - 6, ch - 6, rgba(col, .28 * ease(e / .3)), col, 2.4, 8); } });
-    const tx = s.cell === 'sum' ? String(a + b) : `(${a}, ${b})`;
-    ctx.save(); ctx.globalAlpha *= isD ? 1 - .6 * ease(dd / .3) : 1; ctx.translate(x + cw_ / 2, y + ch / 2 + 1); ctx.scale(p, p); text(tx, 0, 0, s.cell === 'sum' ? 22 : Math.min(22, cw_ * .29), C.ink, 'center', 800, cw_ - 6); ctx.restore();
+    const tx = s.cells ? s.cells[i][j] : s.cell === 'sum' ? String(a + b) : s.cell === 'num' ? `${a}${b}` : `(${a}, ${b})`;
+    ctx.save(); ctx.globalAlpha *= isD ? 1 - .6 * ease(dd / .3) : 1; ctx.translate(x + cw_ / 2, y + ch / 2 + 1); ctx.scale(p, p); text(tx, 0, 0, s.cell === 'sum' || s.cell === 'num' ? 26 : s.cells ? 24 : Math.min(22, cw_ * .29), C.ink, 'center', 800, cw_ - 6); ctx.restore();
     if (isD) { hline(x + 8, y + 7, x + cw_ - 8, y + ch - 7, dd / .3, C.red, 3.5, 300 + i, 1); hline(x + cw_ - 8, y + 7, x + 8, y + ch - 7, (dd - .15) / .3, C.red, 3.5, 320 + i, 1); }
     if (!pre && d > 0 && d < .3) lk = [x + cw_ / 2, y + ch / 2];
   }));
