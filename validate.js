@@ -7,8 +7,8 @@ const TYPES = {
   trap: ['lines'], steps: ['lines'], outro: ['answer', 'cta'], chapter: ['num', 'title'],
   compare: ['left', 'right'], recap: ['items'], table: ['x', 'y', 'order'], graph: ['fn', 'x', 'y'],
   signs: ['title', 'items'], geo: ['fig', 'ops'], exam: ['ops']
-, quiz: ['q', 'opts'], chart: [], grid: ['r', 'c']};
-const PAD = { hook: .25, chapter: .3, problem: 2.2, rule: .6, trap: .5, steps: .8, outro: 1.6, compare: .8, recap: 1.2, table: .6, graph: .8, signs: .8, geo: .7, exam: .6, quiz: .6, chart: .8, grid: .8 };
+, quiz: ['q', 'opts'], chart: [], grid: ['r', 'c'], solid: ['shape']};
+const PAD = { hook: .25, chapter: .3, problem: 2.2, rule: .6, trap: .5, steps: .8, outro: 1.6, compare: .8, recap: 1.2, table: .6, graph: .8, signs: .8, geo: .7, exam: .6, quiz: .6, chart: .8, grid: .8, solid: .8 };
 const PAD_LONG = { hook: .5, chapter: .5, problem: 3.2, rule: 1, trap: .8, steps: 1.4, outro: 2, compare: 1.2, recap: 1.6, table: 1, graph: 1.2 };
 const BAD_TTS = /[\^²³₀-₉∫√∈≈⇒→−=\/·×÷π∞≤≥≠∑*_{}<>|\\]/;
 

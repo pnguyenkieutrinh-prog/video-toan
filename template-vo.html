@@ -35,10 +35,10 @@ const C = {
   hlY: 'rgba(255,214,0,.55)', hlG: 'rgba(74,222,128,.45)', hlB: 'rgba(96,165,250,.40)', hlP: 'rgba(244,114,182,.38)',
   stY: '#FFE680', stP: '#FFCADB', stB: '#C9E7FF', stG: '#D3F4CB'
 };
-const ACC = { hook: C.red, chapter: C.orange, problem: C.blue, rule: C.orange, trap: C.red, steps: C.blue, outro: C.green, compare: C.purple, recap: C.green, table: C.blue, graph: C.blue, exam: C.red, quiz: C.purple, chart: C.blue, grid: C.green };
+const ACC = { hook: C.red, chapter: C.orange, problem: C.blue, rule: C.orange, trap: C.red, steps: C.blue, outro: C.green, compare: C.purple, recap: C.green, table: C.blue, graph: C.blue, exam: C.red, quiz: C.purple, chart: C.blue, grid: C.green, solid: C.blue };
 const L = 32, CW = 448, CX = L + CW / 2;          // lề phải rộng hơn để né cột nút TikTok
 
-const PAD = { hook: .15, chapter: .3, problem: 2.2, rule: .6, trap: .3, steps: .35, outro: 1, compare: .8, recap: 1.2, table: .6, graph: .8, geo: .7, signs: .8, exam: .6, quiz: .6, chart: .8, grid: .8 }, DEF_PAD = .3;
+const PAD = { hook: .15, chapter: .3, problem: 2.2, rule: .6, trap: .3, steps: .35, outro: 1, compare: .8, recap: 1.2, table: .6, graph: .8, geo: .7, signs: .8, exam: .6, quiz: .6, chart: .8, grid: .8, solid: .8 }, DEF_PAD = .3;
 const PAD_LONG = { hook: .5, chapter: .5, problem: 3.2, rule: 1, trap: .8, steps: 1.4, outro: 2, compare: 1.2, recap: 1.6, table: 1, graph: 1.2 };
 
 /* ---------- tiện ích ---------- */
@@ -306,7 +306,7 @@ function paperCham(c, g) {                                     // bàn chấm th
 
 /* 'studio': góc học tập sáng màu (trời pastel, đốm sáng mờ, chấm bi, biểu tượng thống kê) + mặt bàn xanh đậm cho cú đứng */
 /* 'show': sân khấu đố vui — nền xanh đêm, đèn rọi từ trên, lấp lánh, sân khấu cam có hàng bóng đèn. Chữ nằm thẳng trên nền đổi sang màu sáng (onBg). */
-const DARK = () => theme() === 'show';
+const DARK = () => theme() === 'show' || theme() === 'blue';
 const onBg = col => !DARK() ? col : col === C.text ? '#FFFFFF' : col === C.green ? '#6EE7B7' : col === C.muted ? '#C7D2FE' : col === C.red ? '#FFD45A' : col;
 function paperShow(c, g) {
   const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0E1340'); bg.addColorStop(.6, '#1A2370'); bg.addColorStop(1, '#151B55'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
@@ -330,6 +330,24 @@ function paperShow(c, g) {
   for (let x = 10; x < W; x += 24) { const y = top + 24 + 3 * Math.sin(x * .02); g.fillStyle = 'rgba(255,212,90,.25)'; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); g.fillStyle = '#FFE7A0'; g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); }
   g.fillStyle = 'rgba(255,212,90,.5)'; g.fillRect(0, top + 40, W, 2);
   const v = g.createRadialGradient(CX, H * .42, H * .3, CX, H * .5, H * .8); v.addColorStop(0, 'rgba(0,0,20,0)'); v.addColorStop(1, 'rgba(0,0,20,.35)'); g.fillStyle = v; g.fillRect(0, 0, W, H);
+  return c;
+}
+/* 'blue': bản vẽ kỹ thuật — giấy xanh kẻ lưới trắng, khung bản vẽ, khung tên góc dưới, bàn vẽ xanh thẫm có thước vàng */
+function paperBlue(c, g) {
+  const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#1F5596'); bg.addColorStop(1, '#173F74'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  for (let x = 0; x <= W; x += 12) { const b = x % 60 === 0; g.strokeStyle = `rgba(255,255,255,${b ? .16 : .06})`; g.lineWidth = b ? 1 : .6; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, GROUND); g.stroke(); }
+  for (let y = 0; y <= GROUND; y += 12) { const b = y % 60 === 0; g.strokeStyle = `rgba(255,255,255,${b ? .16 : .06})`; g.lineWidth = b ? 1 : .6; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+  g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1.6; g.strokeRect(10, 10, W - 20, GROUND - 14); g.lineWidth = .8; g.strokeRect(15, 15, W - 30, GROUND - 24);
+  g.save(); g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = 1.4; g.setLineDash([6, 5]);                           // nét phác mờ: hình nón, hình cầu
+  g.beginPath(); g.moveTo(470, 610); g.lineTo(445, 690); g.lineTo(495, 690); g.closePath(); g.stroke(); g.beginPath(); g.ellipse(470, 690, 25, 7, 0, 0, 7); g.stroke();
+  g.beginPath(); g.arc(470, 770, 26, 0, 7); g.stroke(); g.beginPath(); g.ellipse(470, 770, 26, 8, 0, 0, 7); g.stroke(); g.restore();
+  const top = GROUND + 6;                                                                    // bàn vẽ + thước
+  const fg = g.createLinearGradient(0, top, 0, H); fg.addColorStop(0, '#163A66'); fg.addColorStop(1, '#0D2340'); g.fillStyle = fg; g.fillRect(0, top, W, H - top);
+  g.save(); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 12; g.shadowOffsetY = 4;
+  const rg = g.createLinearGradient(0, top - 16, 0, top + 16); rg.addColorStop(0, '#FFE08A'); rg.addColorStop(1, '#F0B53A'); g.fillStyle = rg; g.fillRect(-10, top - 16, W + 20, 30); g.restore();
+  g.strokeStyle = g.fillStyle = 'rgba(90,55,10,.8)'; g.font = `700 11px ${SANS}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (let k = 0; k <= 68; k++) { const x = 4 + k * 8, b = k % 5 === 0; g.lineWidth = b ? 1.5 : .9; g.beginPath(); g.moveTo(x, top - 16); g.lineTo(x, top - (b ? 5 : 10)); g.stroke(); if (k % 10 === 5) g.fillText(String((k - 5) / 10), x, top + 5); }
+  const v = g.createRadialGradient(CX, H * .42, H * .3, CX, H * .5, H * .8); v.addColorStop(0, 'rgba(0,10,40,0)'); v.addColorStop(1, 'rgba(0,10,40,.3)'); g.fillStyle = v; g.fillRect(0, 0, W, H);
   return c;
 }
 function paperStudio(c, g) {
@@ -384,6 +402,7 @@ function paper() {
   if (theme() === 'cham') return (PAPER = paperCham(c, g));
   if (theme() === 'studio') return (PAPER = paperStudio(c, g));
   if (theme() === 'show') return (PAPER = paperShow(c, g));
+  if (theme() === 'blue') return (PAPER = paperBlue(c, g));
   g.fillStyle = C.paper; g.fillRect(0, 0, W, H);
   for (let y = 12; y < H; y += 12) {                          // ô ly: 4 dòng nhỏ / 1 ô lớn
     const big = y % 48 === 0; g.strokeStyle = big ? 'rgba(124,138,214,.34)' : 'rgba(124,138,214,.14)'; g.lineWidth = big ? 1.1 : .8;
@@ -443,7 +462,7 @@ function drawHeader(s, lt, i) {
   const V = window.VIDEO, m = V.meta || {};
   ctx.font = `700 18px ${HAND}`;
   const tw = Math.min(300, handW(V.tag, 18) + 34);
-  tape(L + tw / 2 - 4, 82, tw, 30, -.035, theme() === 'hinh' ? 'rgba(110,220,208,.92)' : theme() === 'cham' ? 'rgba(252,165,165,.95)' : theme() === 'studio' || theme() === 'show' ? 'rgba(255,214,90,.95)' : 'rgba(255,160,185,.88)', V.tag, C.text, 18);
+  tape(L + tw / 2 - 4, 82, tw, 30, -.035, theme() === 'hinh' ? 'rgba(110,220,208,.92)' : theme() === 'cham' ? 'rgba(252,165,165,.95)' : theme() === 'studio' || theme() === 'show' || theme() === 'blue' ? 'rgba(255,214,90,.95)' : 'rgba(255,160,185,.88)', V.tag, C.text, 18);
   if (m.handle) hand(m.handle, L + CW, 82, 15, C.muted, 'right', 150);
   if (s.type !== 'hook' && !s.caption) {
     const first = V.scenes.findIndex(x => x.type !== 'hook') === i;
@@ -465,7 +484,7 @@ function drawProgress(t) {
 }
 function stepTag(s, lt) {                                      // s.step: "BƯỚC 1"...
   ctx.save(); ctx.globalAlpha *= ease(lt / .3);
-  const w = handW(s.step, 18) + 36, ex = ['exam', 'quiz', 'chart', 'grid'].includes(s.type);    // cảnh chấm thi: nhãn bước nằm cạnh tiêu đề, không che đề bài
+  const w = handW(s.step, 18) + 36, ex = ['exam', 'quiz', 'chart', 'grid', 'solid'].includes(s.type);    // cảnh chấm thi: nhãn bước nằm cạnh tiêu đề, không che đề bài
   tape(ex ? L + CW - w / 2 + 4 : L + w / 2 - 2, ex ? 120 : 168, w, 28, ex ? -.04 : .03, rgba(ACC[s.type] || C.blue, .85), s.step, '#fff', 18);
   ctx.restore();
 }
@@ -1086,6 +1105,7 @@ const SCENES = {
 
   exam(s, lt) { examDraw(s, lt); },
   grid(s, lt) { gridDraw(s, lt); },
+  solid(s, lt) { solidDraw(s, lt); },
 
   outro(s, lt) {
     const ay = 206, a = lt - .15, al = String(s.answer).split('\n'), oh = al.length > 1 ? 70 + al.length * 44 : 124;
@@ -1420,6 +1440,55 @@ function gridDraw(s, lt) {
   });
   BOT = y; look(lk[0], lk[1]);
 }
+/* hình khối nét bản vẽ (s.shape 'cyl'): s.draw [lúc đầu, lúc cuối] vẽ dần, s.lr / s.lh nhãn bán kính, chiều cao,
+   s.hl [lúc, 'side' | 'base'] tô mặt, s.unroll lúc trải mặt xung quanh thành hình chữ nhật (s.uw, s.uh nhãn hai cạnh), s.lines, s.tick */
+function solidDraw(s, lt) {
+  const au = s.audio || s.dur, T = x => x == null || x < 0 ? -INF : .25 + x * au, ink = '#FFFFFF', acc = '#FFD45A';
+  const cx = L + 130, ty0 = 240, rx = 100, ry = 26, HH = 262, by = ty0 + HH;
+  const p = s.draw && s.draw[0] >= 0 ? clamp((lt - T(s.draw[0])) / Math.max(.3, T(s.draw[1]) - T(s.draw[0]))) : 1, seg = (a, b) => clamp((p - a) / (b - a));
+  let lk = [cx, ty0 + HH / 2];
+  ctx.save(); ctx.lineCap = ctx.lineJoin = 'round';
+  const hk = s.hl && lt > T(s.hl[0]) ? ease((lt - T(s.hl[0])) / .4) : 0;
+  if (hk > 0 && s.hl[1] === 'side') { ctx.fillStyle = rgba(acc, .3 * hk); ctx.beginPath(); ctx.ellipse(cx, by, rx, ry, 0, 0, Math.PI); ctx.lineTo(cx - rx, ty0); ctx.ellipse(cx, ty0, rx, ry, 0, Math.PI, 0, true); ctx.closePath(); ctx.fill(); }
+  if (hk > 0 && s.hl[1] === 'base') { ctx.fillStyle = rgba(acc, .35 * hk); ctx.beginPath(); ctx.ellipse(cx, ty0, rx, ry, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(cx, by, rx, ry, 0, 0, 7); ctx.fill(); }
+  ctx.strokeStyle = ink; ctx.lineWidth = 4;
+  const e1 = seg(0, .3); if (e1 > 0) { ctx.beginPath(); ctx.ellipse(cx, ty0, rx, ry, 0, Math.PI, Math.PI + Math.PI * 2 * e1); ctx.stroke(); if (e1 < 1) lk = [cx, ty0]; }
+  const e2 = seg(.3, .55); if (e2 > 0) { ctx.beginPath(); ctx.moveTo(cx - rx, ty0); ctx.lineTo(cx - rx, ty0 + HH * e2); ctx.moveTo(cx + rx, ty0); ctx.lineTo(cx + rx, ty0 + HH * e2); ctx.stroke(); if (e2 < 1) lk = [cx, ty0 + HH * e2]; }
+  const e3 = seg(.55, .8); if (e3 > 0) {
+    ctx.beginPath(); ctx.ellipse(cx, by, rx, ry, 0, Math.PI, Math.PI - Math.PI * e3, true); ctx.stroke();
+    ctx.save(); ctx.setLineDash([9, 8]); ctx.globalAlpha *= .6; ctx.beginPath(); ctx.ellipse(cx, by, rx, ry, 0, Math.PI, Math.PI + Math.PI * e3); ctx.stroke(); ctx.restore();
+    if (e3 < 1) lk = [cx, by]; }
+  const e4 = seg(.8, 1);
+  if (e4 > 0) {                                                       // bán kính + chiều cao
+    ctx.save(); ctx.globalAlpha *= e4; ctx.strokeStyle = acc; ctx.fillStyle = acc; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(cx, ty0, 4.5, 0, 7); ctx.fill(); ctx.beginPath(); ctx.moveTo(cx, ty0); ctx.lineTo(cx + rx, ty0); ctx.stroke();
+    if (s.lr) text(s.lr, cx + rx / 2, ty0 - 38, 22, acc, 'center', 900, 160);
+    const hx = cx + rx + 26; ctx.beginPath(); ctx.moveTo(hx, ty0); ctx.lineTo(hx, by); ctx.moveTo(hx - 8, ty0); ctx.lineTo(hx + 8, ty0); ctx.moveTo(hx - 8, by); ctx.lineTo(hx + 8, by); ctx.stroke();
+    if (s.lh) { ctx.save(); ctx.translate(hx + 20, ty0 + HH / 2); ctx.rotate(-Math.PI / 2); text(s.lh, 0, 0, 22, acc, 'center', 900, 200); ctx.restore(); }
+    ctx.restore(); if (e4 < 1) lk = [cx + rx / 2, ty0];
+  }
+  if (s.unroll != null && lt > T(s.unroll)) {                         // trải mặt xung quanh
+    const d = lt - T(s.unroll), u = ease(d / 1.1), x0 = cx + rx + 76, Wd = Math.min(L + CW - 14 - x0, 196) * u;
+    ctx.save(); ctx.setLineDash([10, 7]); ctx.strokeStyle = acc; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx + 10, ty0 + ry - 2); ctx.lineTo(cx + 10, by + ry - 2); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = rgba(acc, .22); ctx.fillRect(x0, ty0, Wd, HH); ctx.strokeStyle = acc; ctx.lineWidth = 4; ctx.strokeRect(x0, ty0, Wd, HH);
+    if (u > .95) { const a = ease((d - 1.05) / .3); ctx.save(); ctx.globalAlpha *= a;
+      if (s.uw) text(s.uw, x0 + Wd / 2, ty0 - 24, 22, acc, 'center', 900, Wd + 30);
+      if (s.uh) text(s.uh, x0 + Wd / 2, ty0 + HH / 2, 22, '#FFFFFF', 'center', 900, Wd - 10); ctx.restore(); }
+    if (d < 1.4) lk = [x0 + Wd, ty0 + HH / 2];
+  }
+  ctx.restore();
+  let y = by + 56; (s.lines || []).forEach(([t, l], k) => {
+    const hgt = /\\frac/.test(l) ? 62 : 44, d = lt - T(t); y += hgt / 2;
+    if (d > 0) {
+      ctx.save(); ctx.beginPath(); ctx.rect(L, y - hgt / 2, 30 + (CW - 30) * ease(d / .6), hgt); ctx.clip();
+      const w = text(l, L + 14, y, 27, onBg(C.green), 'left', 800, CW - 70); ctx.restore();
+      if (s.tick && s.tick[1] === k) tick(L + 44 + w, y, 28, (lt - T(s.tick[0])) / .3, onBg(C.green), 6);
+      if (d < 1) lk = [L + 14 + Math.min(w, CW - 70) * ease(d / .6), y];
+    }
+    y += hgt / 2 + 6;
+  });
+  BOT = Math.max(by + ry + 20, y); look(lk[0], lk[1]);
+}
 /* thẻ tình huống thay cho bảng (cảnh quiz có s.top = { lines: [...], icon: 'dice' | 'cards' | 'coin' }) */
 function dieFace(x, y, z, v, col = C.ink) {
   box(x - z / 2, y - z / 2, z, z, '#fff', col, 3, z * .2);
@@ -1431,6 +1500,9 @@ function quizTop(top, ty, a, lt) {
   pop(CX, ty + hh / 2, a, () => {
     card(L, ty - 6, CW, hh, 0, false);
     if (ic === 'dice') { const w = Math.sin(lt * 3) * .06; ctx.save(); ctx.translate(L + 44, ty + 58); ctx.rotate(-.14 + w); dieFace(0, 0, 54, 3, C.blue); ctx.restore(); ctx.save(); ctx.translate(L + 100, ty + 64); ctx.rotate(.16 - w); dieFace(0, 0, 54, 5, C.red); ctx.restore(); }
+    if (ic === 'cyl') { ctx.save(); ctx.strokeStyle = C.blue; ctx.lineWidth = 3.5; ctx.fillStyle = rgba(C.blue, .12); const x = L + 66, y0 = ty + 26, rx = 30, ry = 9, hh = 62;
+      ctx.beginPath(); ctx.ellipse(x, y0 + hh, rx, ry, 0, 0, Math.PI); ctx.lineTo(x - rx, y0); ctx.ellipse(x, y0, rx, ry, 0, Math.PI, 0, true); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(x, y0, rx, ry, 0, 0, 7); ctx.stroke(); ctx.restore(); }
     if (ic === 'cards') (top.nums || [1, 2, 3, 4]).forEach((v, k, A) => { const x = L + 20 + k * (78 / A.length), r = (k - (A.length - 1) / 2) * .16; ctx.save(); ctx.translate(x + 15, ty + 60); ctx.rotate(r); box(-15, -24, 30, 48, '#fff', C.purple, 2.6, 6); text(String(v), 0, 1, 22, C.purple, 'center', 900, 26); ctx.restore(); });
     const ls = top.lines, lh = 38, y0 = ty + hh / 2 - 6 - (ls.length - 1) * lh / 2;
     ls.forEach((l, k) => text(l, L + iw + (CW - iw) / 2, y0 + k * lh, k ? 24 : 26, k ? C.text : C.ink, 'center', 800, CW - iw - 24));
@@ -1634,6 +1706,10 @@ function owlPose(t) {
   else if (ty === 'geo') {
     P.point = true; P.J = (s.lines || []).map(l => [.25 + l.t * s.audio, .22, 7]);
     if (s.bad != null && lt > s.bad * s.audio) { P.mood = 'meh'; P.brow = -1; } if (s.cheer != null && lt > s.cheer * s.audio) P.mood = 'cheer';
+  } else if (ty === 'solid') {
+    const au = s.audio || s.dur, T = x => .25 + x * au; P.point = true;
+    P.J = (s.lines || []).map(([t]) => [T(t), .18, 6]); if (s.unroll != null) P.J.push([T(s.unroll), .22, 7]);
+    if (s.tick && lt > T(s.tick[0])) P.mood = 'cheer';
   } else if (ty === 'grid') {
     const au = s.audio || s.dur, T = x => .25 + x * au; P.point = true;
     P.J = (s.hl || []).map(([t]) => [T(t), .2, 6]).concat((s.lines || []).map(([t]) => [T(t), .18, 6]));
@@ -2211,6 +2287,8 @@ window.__sfx = () => {
       (s.notes || []).forEach(([t]) => on(T(t), 'write', .6)); if (s.rule) on(T(s.rule.t), 'pop', .7); if (s.bump) on(T(s.bump[0]), 'pop', .8); if (s.cta) on(T(s.cta.t ?? .85), 'pop', .7); }
     else if (ty === 'chart') { const T = x => .25 + x * s.audio, n = VIDEO.data.vals.length; if (s.grow && s.grow[0] >= 0) for (let k = 0; k < n; k++) on(T(s.grow[0]) + (T(s.grow[1]) - T(s.grow[0])) * k / n, 'pop', .45);
       (s.lines || []).forEach(([t]) => on(T(t), 'write', .6)); if (s.tick) on(T(s.tick[0]), 'ding', .7); if (s.pct != null) on(T(s.pct), 'pop', .6); }
+    else if (ty === 'solid') { const T = x => .25 + x * s.audio; if (s.draw && s.draw[0] >= 0) [0, .3, .55, .8].forEach(f => on(T(s.draw[0]) + (T(s.draw[1]) - T(s.draw[0])) * f, 'write', .5));
+      if (s.unroll != null) on(T(s.unroll), 'pop', .7); if (s.hl) on(T(s.hl[0]), 'ding', .6); (s.lines || []).forEach(([t]) => on(T(t), 'write', .6)); if (s.tick) on(T(s.tick[0]), 'ding', .7); }
     else if (ty === 'grid') { const T = x => .25 + x * s.audio, N = s.r.length * s.c.length; if (s.fill && s.fill[0] >= 0) for (let k = 0; k < N; k += Math.max(1, Math.round(N / 8))) on(T(s.fill[0]) + (T(s.fill[1]) - T(s.fill[0])) * k / N, 'tap', .4);
       if (s.diag != null && s.diag >= 0) on(T(s.diag), 'write', .7); (s.hl || []).forEach(([t]) => on(T(t), 'ding', .6)); if (s.badge) on(T(s.badge[0]), 'pop', .7); (s.lines || []).forEach(([t]) => on(T(t), 'write', .6)); if (s.tick) on(T(s.tick[0]), 'ding', .7); }
     else if (ty === 'exam') { const M = { write: 'write', ring: 'write', hl: 'write', strike: 'write', cross: 'tap', tick: 'ding', note: 'write', brace: 'write', score: 'ding', dehl: 'write', card: 'pop', arrow: 'write', stamp: 'stamp' }; (s.ops || []).forEach(o => { if (o[0] >= 0 && M[o[1]]) on(.25 + o[0] * s.audio, M[o[1]], o[1] === 'tick' ? .6 : .7); }); if (s.caption) on(.05, 'pop'); }
