@@ -35,10 +35,10 @@ const C = {
   hlY: 'rgba(255,214,0,.55)', hlG: 'rgba(74,222,128,.45)', hlB: 'rgba(96,165,250,.40)', hlP: 'rgba(244,114,182,.38)',
   stY: '#FFE680', stP: '#FFCADB', stB: '#C9E7FF', stG: '#D3F4CB'
 };
-const ACC = { hook: C.red, chapter: C.orange, problem: C.blue, rule: C.orange, trap: C.red, steps: C.blue, outro: C.green, compare: C.purple, recap: C.green, table: C.blue, graph: C.blue, exam: C.red, quiz: C.purple, chart: C.blue };
+const ACC = { hook: C.red, chapter: C.orange, problem: C.blue, rule: C.orange, trap: C.red, steps: C.blue, outro: C.green, compare: C.purple, recap: C.green, table: C.blue, graph: C.blue, exam: C.red, quiz: C.purple, chart: C.blue, grid: C.green };
 const L = 32, CW = 448, CX = L + CW / 2;          // lề phải rộng hơn để né cột nút TikTok
 
-const PAD = { hook: .15, chapter: .3, problem: 2.2, rule: .6, trap: .3, steps: .35, outro: 1, compare: .8, recap: 1.2, table: .6, graph: .8, geo: .7, signs: .8, exam: .6, quiz: .6, chart: .8 }, DEF_PAD = .3;
+const PAD = { hook: .15, chapter: .3, problem: 2.2, rule: .6, trap: .3, steps: .35, outro: 1, compare: .8, recap: 1.2, table: .6, graph: .8, geo: .7, signs: .8, exam: .6, quiz: .6, chart: .8, grid: .8 }, DEF_PAD = .3;
 const PAD_LONG = { hook: .5, chapter: .5, problem: 3.2, rule: 1, trap: .8, steps: 1.4, outro: 2, compare: 1.2, recap: 1.6, table: 1, graph: 1.2 };
 
 /* ---------- tiện ích ---------- */
@@ -465,7 +465,7 @@ function drawProgress(t) {
 }
 function stepTag(s, lt) {                                      // s.step: "BƯỚC 1"...
   ctx.save(); ctx.globalAlpha *= ease(lt / .3);
-  const w = handW(s.step, 18) + 36, ex = ['exam', 'quiz', 'chart'].includes(s.type);    // cảnh chấm thi: nhãn bước nằm cạnh tiêu đề, không che đề bài
+  const w = handW(s.step, 18) + 36, ex = ['exam', 'quiz', 'chart', 'grid'].includes(s.type);    // cảnh chấm thi: nhãn bước nằm cạnh tiêu đề, không che đề bài
   tape(ex ? L + CW - w / 2 + 4 : L + w / 2 - 2, ex ? 120 : 168, w, 28, ex ? -.04 : .03, rgba(ACC[s.type] || C.blue, .85), s.step, '#fff', 18);
   ctx.restore();
 }
@@ -984,7 +984,7 @@ const SCENES = {
     const ty = 172, rv = s.reveal == null ? INF : T(s.reveal), bumped = s.bump ? lt - T(s.bump[0]) : -1;
     // bảng tần số (hoặc thẻ quy tắc thay chỗ)
     const ra = s.rule ? ease((lt - T(s.rule.t)) / .35) : 0;
-    if (ra < 1) { ctx.save(); ctx.globalAlpha *= 1 - ra; quizTable(ty, s.pre ? 1 : back((lt - .02) / .4), s.bump, bumped); ctx.restore(); }
+    if (ra < 1) { ctx.save(); ctx.globalAlpha *= 1 - ra; const ta = s.pre ? 1 : back((lt - .02) / .4); if (s.top) quizTop(s.top, ty, ta, lt); else quizTable(ty, ta, s.bump, bumped); ctx.restore(); }
     if (ra > 0) {
       const ls = s.rule.lines, lh = ls.map(l => /\\frac/.test(l) ? 58 : 40), hh = 24 + lh.reduce((a, b) => a + b, 0);
       pop(CX, ty + hh / 2, back((lt - T(s.rule.t)) / .4), () => {
@@ -1019,9 +1019,9 @@ const SCENES = {
         else { glow('rgba(30,40,80,.18)', 8, 3); box(L + 6, y, CW - 12, ch, '#fff', rgba(C.ink, .35), 2.5, 16); noglow(); }
         const bc = on ? (right ? C.green : C.red) : C.ink;
         box(L + 18, y + ch / 2 - 22, 44, 44, bc, null, 0, 22); text(LET[k], L + 40, y + ch / 2 + 1, 26, '#fff', 'center', 900, 36);
-        text(o, L + 80, y + ch / 2 + 1, 34, on && !right ? rgba(C.red, .8) : C.text, 'left', 800, 150);
+        const ow = text(o, L + 80, y + ch / 2 + 1, 34, on && !right ? rgba(C.red, .8) : C.text, 'left', 800, s.optW || 150);
         if (on && right) tick(L + CW - 46, y + ch / 2, 34, gp, C.green, 6);
-        if (on && !right) { cross(L + CW - 46, y + ch / 2, 12, gp, C.red, 5); hline(L + 76, y + ch / 2 + 3, L + 76 + fit(o, 34, 800, 150).w + 8, y + ch / 2 - 3, gp, C.red, 3.5, 40 + k, 2); }
+        if (on && !right) { cross(L + CW - 46, y + ch / 2, 12, gp, C.red, 5); hline(L + 76, y + ch / 2 + 3, L + 76 + Math.min(ow, s.optW || 150) + 8, y + ch / 2 - 3, gp, C.red, 3.5, 40 + k, 2); }
         (s.notes || []).forEach(([t, ki, tx]) => { if (ki !== k) return; const dn = lt - T(t); if (dn <= 0) return; ctx.save(); ctx.globalAlpha *= ease(dn / .3); hand(tx, L + CW - 80, y + ch / 2 + 2, 27, C.red, 'right', 220); ctx.restore(); if (dn < 1.2) lk = [L + CW - 160, y + ch / 2]; });
         ctx.restore();
       });
@@ -1039,6 +1039,7 @@ const SCENES = {
   },
 
   chart(s, lt) {
+    if (VIDEO.data.pie) return chartPie(s, lt);
     const au = s.audio || s.dur, T = x => x == null || x < 0 ? -INF : .25 + x * au, D = VIDEO.data, n = D.vals.length;
     const gx = L + 52, gw = CW - 70, gy = 252, gh = 230, base = gy + gh, bw = gw / n, tot = D.freq.reduce((a, b) => a + b, 0), mx = Math.max(...D.freq);
     const pa = s.pct == null ? 0 : ease((lt - T(s.pct)) / .5), g0 = s.grow ? T(s.grow[0]) : -INF, g1 = s.grow ? T(s.grow[1]) : -INF, gt = k => g0 + (g1 - g0) * k / n;
@@ -1051,13 +1052,14 @@ const SCENES = {
     let sum = 0, cur = -1, lk = [CX, gy + gh / 2];
     D.vals.forEach((v, k) => {
       const d = lt - gt(k), p = s.grow && s.grow[0] >= 0 ? ease(d / .4) : 1; if (p > 0) { sum += D.freq[k]; cur = k; }
-      const x = gx + bw * k + bw * .18, w = bw * .64, h = gh * .92 * D.freq[k] / mx * p, isH = s.hl && lt > T(s.hl[0]) && s.hl[1] === k;
+      const G = !!D.edges, x = G ? gx + bw * k + 1.5 : gx + bw * k + bw * .18, w = G ? bw - 3 : bw * .64, h = gh * .92 * D.freq[k] / mx * p, isH = s.hl && lt > T(s.hl[0]) && s.hl[1] === k;
       const col = isH ? C.orange : C.blue;
-      text(String(v), x + w / 2, base + 20, 25, C.text, 'center', 800, bw);
+      if (G) { text(String(D.edges[k]), gx + bw * k, base + 20, 21, C.text, 'center', 800, bw); if (k === n - 1) text(String(D.edges[n]), gx + bw * n, base + 20, 21, C.text, 'center', 800, bw); }
+      else text(String(v), x + w / 2, base + 20, 25, C.text, 'center', 800, bw);
       if (p <= 0) return;
       const gr = ctx.createLinearGradient(0, base - h, 0, base); gr.addColorStop(0, rgba(col, .95)); gr.addColorStop(1, rgba(col, .7));
       if (isH) glow(rgba(C.orange, .6), 14);
-      ctx.fillStyle = gr; ctx.beginPath(); ctx.roundRect(x, base - h, w, h, [7, 7, 0, 0]); ctx.fill(); noglow();
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.roundRect(x, base - h, w, h, D.edges ? [3, 3, 0, 0] : [7, 7, 0, 0]); ctx.fill(); noglow();
       const ly = base - h - 15, fr = String(D.freq[k]), pc = String(Math.round(D.freq[k] / tot * 1000) / 10).replace('.', ',') + '%';
       ctx.save(); ctx.globalAlpha *= p * (1 - pa); text(fr, x + w / 2, ly, 25, C.ink, 'center', 900, bw + 6); ctx.restore();
       if (pa > 0) { ctx.save(); ctx.globalAlpha *= pa; text(pc, x + w / 2, ly, 20, C.purple, 'center', 900, bw + 8); ctx.restore(); }
@@ -1083,6 +1085,7 @@ const SCENES = {
   },
 
   exam(s, lt) { examDraw(s, lt); },
+  grid(s, lt) { gridDraw(s, lt); },
 
   outro(s, lt) {
     const ay = 206, a = lt - .15, al = String(s.answer).split('\n'), oh = al.length > 1 ? 70 + al.length * 44 : 124;
@@ -1308,16 +1311,16 @@ function examDraw(s, lt) {
 /* bảng tần số của cảnh Đố nhanh */
 const quizCellX = k => { const n = (VIDEO.data.vals || []).length, hw = 112, cw_ = (CW - hw) / n; return L + hw + cw_ * (k + .5); };
 function quizTable(ty, a, bump, bd) {
-  const D = VIDEO.data, n = D.vals.length, hw = 112, cw_ = (CW - hw) / n, rh = 58;
+  const D = VIDEO.data, n = D.vals.length, hw = D.hw || 112, cw_ = (CW - hw) / n, rh = 58, vs = D.vsize || 27;   // D.row2 = nhãn hàng 2, D.cells = chữ ở hàng 2 (vd. '40%'), D.hw = bề rộng cột nhãn
   pop(CX, ty + rh, a, () => {
     card(L, ty - 6, CW, rh * 2 + 12, 0, false);
     hline(L + 8, ty + rh, L + CW - 8, ty + rh, 1, C.ink, 2.2, 91, 2);
     for (let k = 0; k < n; k++) hline(L + hw + cw_ * k, ty + 4, L + hw + cw_ * k, ty + 2 * rh - 4, 1, C.ink, 2.2, 92 + k, 2);
-    text(D.label || 'Giá trị', L + hw / 2, ty + rh / 2, 24, C.red, 'center', 800, hw - 12);
-    text('Tần số', L + hw / 2, ty + rh * 1.5, 24, C.red, 'center', 800, hw - 12);
+    text(D.head || D.label || 'Giá trị', L + hw / 2, ty + rh / 2, 24, C.red, 'center', 800, hw - 12);
+    text(D.row2 || 'Tần số', L + hw / 2, ty + rh * 1.5, 24, C.red, 'center', 800, hw - 12);
     D.vals.forEach((v, k) => {
-      const cx = L + hw + cw_ * (k + .5); text(String(v), cx, ty + rh / 2, 27, C.ink, 'center', 800, cw_ - 6);
-      let fv = D.freq[k];
+      const cx = L + hw + cw_ * (k + .5); text(String(v), cx, ty + rh / 2, vs, C.ink, 'center', 800, cw_ - 6);
+      let fv = D.cells ? D.cells[k] : D.freq[k];
       if (bump && bump[1] === k && bd > 0) {
         hl(cx - cw_ / 2 + 5, ty + rh + 8, cw_ - 10, rh - 16, bd / .3, C.hlY, 77);
         const m = ease((bd - .2) / .3); fv = m > .5 ? bump[2] : fv;
@@ -1326,8 +1329,111 @@ function quizTable(ty, a, bump, bd) {
         if (bd < 1.6) { ctx.save(); ctx.globalAlpha *= clamp(bd / .2) * clamp((1.6 - bd) / .4); hand('+' + (bump[2] - D.freq[k]), cx + 4, ty + rh * 2 + 18 - 14 * ease(bd / 1.2), 26, C.orange, 'center', 60); ctx.restore(); }
         return;
       }
-      text(String(fv), cx, ty + rh * 1.5, 27, C.ink, 'center', 800, cw_ - 6);
+      text(String(fv), cx, ty + rh * 1.5, vs, C.ink, 'center', 800, cw_ - 6);
     });
+  });
+}
+/* biểu đồ hình quạt tròn: VIDEO.data = { pie: true, vals: tên, freq: tần số tương đối (%), label } ; s.grow, s.hl [lúc, quạt], s.deg (lúc đổi nhãn sang số đo cung), s.lines, s.tick */
+const PIE_COL = ['#2563EB', '#EA580C', '#12865A', '#7C3AED', '#DB2777', '#0891B2'];
+function chartPie(s, lt) {
+  const au = s.audio || s.dur, T = x => x == null || x < 0 ? -INF : .25 + x * au, D = VIDEO.data, n = D.vals.length;
+  const cx = L + 142, cy = 368, R = 122, g0 = s.grow ? T(s.grow[0]) : -INF, g1 = s.grow ? T(s.grow[1]) : -INF, gt = k => g0 + (g1 - g0) * k / n;
+  const da = s.deg == null ? 0 : ease((lt - T(s.deg)) / .5);
+  card(L, 192, CW, 346, -.004, false);
+  if (D.label) text(D.label, CX, 222, 21, C.muted, 'center', 800, CW - 30);
+  let a0 = -Math.PI / 2, lk = [cx, cy], tot = 0;
+  const hk = s.hl && lt > T(s.hl[0]) ? s.hl[1] : -1, hd = hk >= 0 ? lt - T(s.hl[0]) : 0;
+  D.vals.forEach((v, k) => {
+    const d = lt - gt(k), p = s.grow && s.grow[0] >= 0 ? ease(d / .45) : 1, sw = Math.PI * 2 * D.freq[k] / 100;
+    if (p > 0) tot += D.freq[k] * (p >= 1 ? 1 : 0);
+    const a1 = a0 + sw * p, mid = a0 + sw / 2, off = k === hk ? 16 * ease(hd / .35) : 0, ox = Math.cos(mid) * off, oy = Math.sin(mid) * off;
+    if (p > 0) {
+      ctx.save(); ctx.translate(ox, oy); if (k === hk) glow(rgba(PIE_COL[k], .7), 18);
+      ctx.fillStyle = PIE_COL[k % PIE_COL.length]; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R, a0, a1); ctx.closePath(); ctx.fill(); noglow();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
+      if (p >= 1) {
+        const lx = cx + Math.cos(mid) * R * .62, ly = cy + Math.sin(mid) * R * .62, pc = String(D.freq[k]).replace('.', ',') + '%', dg = String(Math.round(D.freq[k] * 3.6 * 10) / 10).replace('.', ',') + '°';
+        const lab = (t, al) => { if (al <= 0) return; ctx.save(); ctx.globalAlpha *= al; ctx.font = `900 22px ${SANS}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 5; ctx.strokeText(t, lx, ly + 1); ctx.fillStyle = '#fff'; ctx.fillText(t, lx, ly + 1); ctx.restore(); };
+        lab(pc, ease((d - .3) / .3) * (1 - da)); lab(dg, da);
+      }
+      ctx.restore();
+      if (s.grow && d > 0 && d < .6) lk = [cx + Math.cos(a1) * R * .7, cy + Math.sin(a1) * R * .7];
+    }
+    // chú giải
+    const ly = 268 + k * Math.min(56, 250 / n), lx = L + 288, la = s.grow && s.grow[0] >= 0 ? ease((d - .1) / .3) : 1;
+    ctx.save(); ctx.globalAlpha *= la; if (k === hk) { hl(lx - 8, ly - 19, CW + L - lx - 6, 38, hd / .4, C.hlY, 60 + k); }
+    box(lx, ly - 11, 22, 22, PIE_COL[k % PIE_COL.length], null, 0, 5); text(String(v), lx + 32, ly + 1, 23, C.text, 'left', 800, CW + L - lx - 44); ctx.restore();
+    a0 += sw;
+  });
+  if (hk >= 0 && hd < 1.2) { const a = -Math.PI / 2 + Math.PI * 2 * (D.freq.slice(0, hk).reduce((x, y) => x + y, 0) + D.freq[hk] / 2) / 100; lk = [cx + Math.cos(a) * R * .6, cy + Math.sin(a) * R * .6]; }
+  let y = 552; (s.lines || []).forEach(([t, l], k) => {
+    const hgt = /\\frac/.test(l) ? 62 : 44, d = lt - T(t); y += hgt / 2;
+    if (d > 0) {
+      ctx.save(); ctx.beginPath(); ctx.rect(L, y - hgt / 2, 30 + (CW - 30) * ease(d / .6), hgt); ctx.clip();
+      const w = text(l, L + 14, y, 27, onBg(C.green), 'left', 800, CW - 70); ctx.restore();
+      if (s.tick && s.tick[1] === k) tick(L + 30 + w, y, 28, (lt - T(s.tick[0])) / .3, onBg(C.green), 6);
+      if (d < 1) lk = [L + 14 + Math.min(w, CW - 70) * ease(d / .6), y];
+    }
+    y += hgt / 2 + 6;
+  });
+  BOT = Math.max(548, y); look(lk[0], lk[1]);
+}
+/* bảng không gian mẫu: s.r, s.c (nhãn hàng, cột), s.rl, s.cl (tên hàng/cột), s.cell 'pair' | 'sum', s.fill [lúc đầu, lúc cuối] (-1 = có sẵn),
+   s.diag (lúc gạch các ô trùng nhau), s.hl [[lúc, [[i, j], …], 'green'|'orange']], s.badge [lúc, 'chữ'], s.lines, s.tick */
+function gridDraw(s, lt) {
+  const au = s.audio || s.dur, T = x => x == null || x < 0 ? -INF : .25 + x * au, R = s.r, Cc = s.c, nr = R.length, nc = Cc.length;
+  const hc = 74, hr = 44, gx = L + 10, gy = 176, cw_ = (CW - 20 - hc) / nc, ch = Math.min(62, 300 / nr), gh = hr + ch * nr;
+  const f0 = s.fill ? T(s.fill[0]) : -INF, f1 = s.fill ? T(s.fill[1]) : -INF, ft = (i, j) => f0 + (f1 - f0) * (i * nc + j) / (nr * nc), pre = !s.fill || s.fill[0] < 0;
+  card(L, gy - 12, CW, gh + 24, 0, false);
+  ctx.fillStyle = rgba(C.blue, .08); ctx.fillRect(gx, gy, CW - 20, hr); ctx.fillRect(gx, gy, hc, gh);
+  ctx.strokeStyle = rgba(C.ink, .5); ctx.lineWidth = 1.6;
+  for (let i = 0; i <= nr; i++) { const y = gy + hr + i * ch; ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx + CW - 20, y); ctx.stroke(); }
+  for (let j = 0; j <= nc; j++) { const x = gx + hc + j * cw_; ctx.beginPath(); ctx.moveTo(x, gy); ctx.lineTo(x, gy + gh); ctx.stroke(); }
+  ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx + hc, gy + hr); ctx.stroke();
+  text(s.cl || '', gx + hc - 5, gy + 12, 17, C.red, 'right', 900, hc * .6); text(s.rl || '', gx + 5, gy + hr - 11, 17, C.red, 'left', 900, hc * .6);
+  Cc.forEach((v, j) => text(String(v), gx + hc + (j + .5) * cw_, gy + hr / 2 + 1, 23, C.red, 'center', 900, cw_ - 4));
+  R.forEach((v, i) => text(String(v), gx + hc / 2, gy + hr + (i + .5) * ch + 1, 23, C.red, 'center', 900, hc - 6));
+  const HL = (s.hl || []).map(([t, cells, c]) => [T(t), cells, C[c || 'green']]), dg = s.diag == null ? INF : T(s.diag);
+  let lk = [CX, gy + gh / 2];
+  R.forEach((a, i) => Cc.forEach((b, j) => {
+    const x = gx + hc + j * cw_, y = gy + hr + i * ch, d = lt - ft(i, j), p = pre ? 1 : back(d / .25); if (p <= 0) return;
+    const isD = a === b && lt > dg, dd = lt - dg;
+    HL.forEach(([t, cells, col], q) => { if (lt > t && cells.some(([u, w]) => u === i && w === j)) { const e = lt - t; box(x + 3, y + 3, cw_ - 6, ch - 6, rgba(col, .28 * ease(e / .3)), col, 2.4, 8); } });
+    const tx = s.cell === 'sum' ? String(a + b) : `(${a}, ${b})`;
+    ctx.save(); ctx.globalAlpha *= isD ? 1 - .6 * ease(dd / .3) : 1; ctx.translate(x + cw_ / 2, y + ch / 2 + 1); ctx.scale(p, p); text(tx, 0, 0, s.cell === 'sum' ? 22 : Math.min(22, cw_ * .29), C.ink, 'center', 800, cw_ - 6); ctx.restore();
+    if (isD) { hline(x + 8, y + 7, x + cw_ - 8, y + ch - 7, dd / .3, C.red, 3.5, 300 + i, 1); hline(x + cw_ - 8, y + 7, x + 8, y + ch - 7, (dd - .15) / .3, C.red, 3.5, 320 + i, 1); }
+    if (!pre && d > 0 && d < .3) lk = [x + cw_ / 2, y + ch / 2];
+  }));
+  HL.forEach(([t, cells]) => { const e = lt - t; if (e > 0 && e < 1) { const [i, j] = cells[Math.min(cells.length - 1, Math.floor(e * cells.length))]; lk = [gx + hc + (j + .5) * cw_, gy + hr + (i + .5) * ch]; } });
+  if (lt > dg && lt < dg + 1) lk = [gx + hc + cw_ * nc / 2, gy + hr + ch * nr / 2];
+  let y = gy + gh + 26;
+  if (s.badge) { const d = lt - T(s.badge[0]); if (d > 0) pop(L + 110, y + 22, back(d / .35), () => { glow(rgba(C.green, .45), 10, 2); box(L + 10, y, 200, 44, C.green, null, 0, 22); noglow(); text(s.badge[1], L + 110, y + 23, 24, '#fff', 'center', 900, 186); }); y += 56; }
+  (s.lines || []).forEach(([t, l], k) => {
+    const hgt = /\\frac/.test(l) ? 64 : 44, d = lt - T(t); y += hgt / 2;
+    if (d > 0) {
+      ctx.save(); ctx.beginPath(); ctx.rect(L, y - hgt / 2, 30 + (CW - 30) * ease(d / .6), hgt); ctx.clip();
+      const w = text(l, L + 14, y, 27, onBg(C.green), 'left', 800, CW - 70); ctx.restore();
+      if (s.tick && s.tick[1] === k) tick(L + 30 + w, y, 28, (lt - T(s.tick[0])) / .3, onBg(C.green), 6);
+      if (d < 1) lk = [L + 14 + Math.min(w, CW - 70) * ease(d / .6), y];
+    }
+    y += hgt / 2 + 6;
+  });
+  BOT = y; look(lk[0], lk[1]);
+}
+/* thẻ tình huống thay cho bảng (cảnh quiz có s.top = { lines: [...], icon: 'dice' | 'cards' | 'coin' }) */
+function dieFace(x, y, z, v, col = C.ink) {
+  box(x - z / 2, y - z / 2, z, z, '#fff', col, 3, z * .2);
+  const P = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] }[v];
+  ctx.fillStyle = v === 1 ? C.red : col; P.forEach(([a, b]) => { ctx.beginPath(); ctx.arc(x + a * z * .26, y + b * z * .26, z * .085, 0, 7); ctx.fill(); });
+}
+function quizTop(top, ty, a, lt) {
+  const hh = 128, ic = top.icon, iw = ic ? 132 : 0;
+  pop(CX, ty + hh / 2, a, () => {
+    card(L, ty - 6, CW, hh, 0, false);
+    if (ic === 'dice') { const w = Math.sin(lt * 3) * .06; ctx.save(); ctx.translate(L + 44, ty + 58); ctx.rotate(-.14 + w); dieFace(0, 0, 54, 3, C.blue); ctx.restore(); ctx.save(); ctx.translate(L + 100, ty + 64); ctx.rotate(.16 - w); dieFace(0, 0, 54, 5, C.red); ctx.restore(); }
+    if (ic === 'cards') (top.nums || [1, 2, 3, 4]).forEach((v, k, A) => { const x = L + 20 + k * (78 / A.length), r = (k - (A.length - 1) / 2) * .16; ctx.save(); ctx.translate(x + 15, ty + 60); ctx.rotate(r); box(-15, -24, 30, 48, '#fff', C.purple, 2.6, 6); text(String(v), 0, 1, 22, C.purple, 'center', 900, 26); ctx.restore(); });
+    const ls = top.lines, lh = 38, y0 = ty + hh / 2 - 6 - (ls.length - 1) * lh / 2;
+    ls.forEach((l, k) => text(l, L + iw + (CW - iw) / 2, y0 + k * lh, k ? 24 : 26, k ? C.text : C.ink, 'center', 800, CW - iw - 24));
   });
 }
 
@@ -1528,6 +1634,11 @@ function owlPose(t) {
   else if (ty === 'geo') {
     P.point = true; P.J = (s.lines || []).map(l => [.25 + l.t * s.audio, .22, 7]);
     if (s.bad != null && lt > s.bad * s.audio) { P.mood = 'meh'; P.brow = -1; } if (s.cheer != null && lt > s.cheer * s.audio) P.mood = 'cheer';
+  } else if (ty === 'grid') {
+    const au = s.audio || s.dur, T = x => .25 + x * au; P.point = true;
+    P.J = (s.hl || []).map(([t]) => [T(t), .2, 6]).concat((s.lines || []).map(([t]) => [T(t), .18, 6]));
+    if (s.diag != null && s.diag >= 0 && lt > T(s.diag) && lt < T(s.diag) + 1.2) { P.mood = 'meh'; P.brow = -1; }
+    if (s.tick && lt > T(s.tick[0])) P.mood = 'cheer';
   } else if (ty === 'quiz' || ty === 'chart') {
     const au = s.audio || s.dur, T = x => .25 + x * au; P.point = true;
     if (ty === 'quiz') {
@@ -2100,6 +2211,8 @@ window.__sfx = () => {
       (s.notes || []).forEach(([t]) => on(T(t), 'write', .6)); if (s.rule) on(T(s.rule.t), 'pop', .7); if (s.bump) on(T(s.bump[0]), 'pop', .8); if (s.cta) on(T(s.cta.t ?? .85), 'pop', .7); }
     else if (ty === 'chart') { const T = x => .25 + x * s.audio, n = VIDEO.data.vals.length; if (s.grow && s.grow[0] >= 0) for (let k = 0; k < n; k++) on(T(s.grow[0]) + (T(s.grow[1]) - T(s.grow[0])) * k / n, 'pop', .45);
       (s.lines || []).forEach(([t]) => on(T(t), 'write', .6)); if (s.tick) on(T(s.tick[0]), 'ding', .7); if (s.pct != null) on(T(s.pct), 'pop', .6); }
+    else if (ty === 'grid') { const T = x => .25 + x * s.audio, N = s.r.length * s.c.length; if (s.fill && s.fill[0] >= 0) for (let k = 0; k < N; k += Math.max(1, Math.round(N / 8))) on(T(s.fill[0]) + (T(s.fill[1]) - T(s.fill[0])) * k / N, 'tap', .4);
+      if (s.diag != null && s.diag >= 0) on(T(s.diag), 'write', .7); (s.hl || []).forEach(([t]) => on(T(t), 'ding', .6)); if (s.badge) on(T(s.badge[0]), 'pop', .7); (s.lines || []).forEach(([t]) => on(T(t), 'write', .6)); if (s.tick) on(T(s.tick[0]), 'ding', .7); }
     else if (ty === 'exam') { const M = { write: 'write', ring: 'write', hl: 'write', strike: 'write', cross: 'tap', tick: 'ding', note: 'write', brace: 'write', score: 'ding', dehl: 'write', card: 'pop', arrow: 'write', stamp: 'stamp' }; (s.ops || []).forEach(o => { if (o[0] >= 0 && M[o[1]]) on(.25 + o[0] * s.audio, M[o[1]], o[1] === 'tick' ? .6 : .7); }); if (s.caption) on(.05, 'pop'); }
     else if (ty === 'outro') { on(.2, 'tada'); on(Math.max(1, (s.audio || 0) * .72), 'pop', .9); }
   });

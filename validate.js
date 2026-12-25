@@ -7,8 +7,8 @@ const TYPES = {
   trap: ['lines'], steps: ['lines'], outro: ['answer', 'cta'], chapter: ['num', 'title'],
   compare: ['left', 'right'], recap: ['items'], table: ['x', 'y', 'order'], graph: ['fn', 'x', 'y'],
   signs: ['title', 'items'], geo: ['fig', 'ops'], exam: ['ops']
-, quiz: ['q', 'opts'], chart: []};
-const PAD = { hook: .25, chapter: .3, problem: 2.2, rule: .6, trap: .5, steps: .8, outro: 1.6, compare: .8, recap: 1.2, table: .6, graph: .8, signs: .8, geo: .7, exam: .6, quiz: .6, chart: .8 };
+, quiz: ['q', 'opts'], chart: [], grid: ['r', 'c']};
+const PAD = { hook: .25, chapter: .3, problem: 2.2, rule: .6, trap: .5, steps: .8, outro: 1.6, compare: .8, recap: 1.2, table: .6, graph: .8, signs: .8, geo: .7, exam: .6, quiz: .6, chart: .8, grid: .8 };
 const PAD_LONG = { hook: .5, chapter: .5, problem: 3.2, rule: 1, trap: .8, steps: 1.4, outro: 2, compare: 1.2, recap: 1.6, table: 1, graph: 1.2 };
 const BAD_TTS = /[\^²³₀-₉∫√∈≈⇒→−=\/·×÷π∞≤≥≠∑*_{}<>|\\]/;
 
@@ -52,8 +52,11 @@ for (const f of collect(process.argv.slice(2))) {
         (s.ops || []).forEach(o => { if (!['seg', 'diag', 'edge', 'loop', 'poly', 'circ', 'arc', 'ang', 'tick', 'circle', 'right', 'ring', 'pt'].includes(o[1])) err.push(`${w}: nét vẽ "${o[1]}" không hợp lệ`); });
       }
     }
-    if ((s.type === 'quiz' || s.type === 'chart') && !(V.data && V.data.vals && V.data.freq && V.data.vals.length === V.data.freq.length)) err.push(`${w}: thiếu VIDEO.data { vals, freq } cùng độ dài`);
+    if (((s.type === 'quiz' && !s.top) || s.type === 'chart') && !(V.data && V.data.vals && V.data.freq && V.data.vals.length === V.data.freq.length)) err.push(`${w}: thiếu VIDEO.data { vals, freq } cùng độ dài`);
     if (s.type === 'quiz' && (s.ans != null && !s.opts[s.ans])) err.push(`${w}: ans không khớp opts`);
+    if (s.type === 'chart' && V.data && V.data.pie && Math.abs(V.data.freq.reduce((a, b) => a + b, 0) - 100) > 1e-9) err.push(`${w}: biểu đồ quạt: tổng tần số tương đối phải bằng 100%`);
+    if (s.type === 'chart' && V.data && V.data.edges && V.data.edges.length !== V.data.vals.length + 1) err.push(`${w}: edges phải có (số nhóm + 1) đầu mút`);
+    if (s.type === 'grid') (s.hl || []).forEach(h => h[1].forEach(([i, j]) => { if (!(i in s.r) || !(j in s.c)) err.push(`${w}: ô (${i}, ${j}) ngoài bảng`); }));
     if (s.type === 'exam') {                                      // POV chấm thi: dòng phải có trong VIDEO.exam.rows
       const R = (V.exam || {}).rows || [], K = ['write', 'ring', 'hl', 'strike', 'cross', 'tick', 'note', 'brace', 'dehl', 'score', 'card', 'arrow', 'stamp', 'zoom', 'blank'];
       if (!V.exam) err.push(`${w}: thiếu VIDEO.exam (de, rows)`);
