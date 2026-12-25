@@ -35,10 +35,10 @@ const C = {
   hlY: 'rgba(255,214,0,.55)', hlG: 'rgba(74,222,128,.45)', hlB: 'rgba(96,165,250,.40)', hlP: 'rgba(244,114,182,.38)',
   stY: '#FFE680', stP: '#FFCADB', stB: '#C9E7FF', stG: '#D3F4CB'
 };
-const ACC = { hook: C.red, chapter: C.orange, problem: C.blue, rule: C.orange, trap: C.red, steps: C.blue, outro: C.green, compare: C.purple, recap: C.green, table: C.blue, graph: C.blue, exam: C.red };
+const ACC = { hook: C.red, chapter: C.orange, problem: C.blue, rule: C.orange, trap: C.red, steps: C.blue, outro: C.green, compare: C.purple, recap: C.green, table: C.blue, graph: C.blue, exam: C.red, quiz: C.purple, chart: C.blue };
 const L = 32, CW = 448, CX = L + CW / 2;          // lề phải rộng hơn để né cột nút TikTok
 
-const PAD = { hook: .15, chapter: .3, problem: 2.2, rule: .6, trap: .3, steps: .35, outro: 1, compare: .8, recap: 1.2, table: .6, graph: .8, geo: .7, signs: .8, exam: .6 }, DEF_PAD = .3;
+const PAD = { hook: .15, chapter: .3, problem: 2.2, rule: .6, trap: .3, steps: .35, outro: 1, compare: .8, recap: 1.2, table: .6, graph: .8, geo: .7, signs: .8, exam: .6, quiz: .6, chart: .8 }, DEF_PAD = .3;
 const PAD_LONG = { hook: .5, chapter: .5, problem: 3.2, rule: 1, trap: .8, steps: 1.4, outro: 2, compare: 1.2, recap: 1.6, table: 1, graph: 1.2 };
 
 /* ---------- tiện ích ---------- */
@@ -277,7 +277,7 @@ function pop(cx, cy, k, fn) {                                // phóng to bật 
 
 /* ---------- nền: trang vở ô ly (vẽ 1 lần rồi dùng lại) ---------- */
 let PAPER = null;
-const theme = () => (window.VIDEO.meta || {}).theme || 'vo';   // 'vo' (vở ô ly) | 'hinh' (vở hình học) | 'cham' (bàn chấm thi: mặt gỗ, xấp giấy thi, bút đỏ)
+const theme = () => (window.VIDEO.meta || {}).theme || 'vo';   // 'vo' (vở ô ly) | 'hinh' (vở hình học) | 'cham' (bàn chấm thi: mặt gỗ, xấp giấy thi, bút đỏ) | 'studio' (góc học tập pastel + mặt bàn xanh)
 function paperCham(c, g) {                                     // bàn chấm thi: mặt gỗ sáng, xấp giấy thi, đồ dùng của giám khảo
   const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#F4E7CD'); bg.addColorStop(1, '#E8D3AC'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
   for (let k = 0; k < 80; k++) {
@@ -304,6 +304,59 @@ function paperCham(c, g) {                                     // bàn chấm th
   return c;
 }
 
+/* 'studio': góc học tập sáng màu (trời pastel, đốm sáng mờ, chấm bi, biểu tượng thống kê) + mặt bàn xanh đậm cho cú đứng */
+/* 'show': sân khấu đố vui — nền xanh đêm, đèn rọi từ trên, lấp lánh, sân khấu cam có hàng bóng đèn. Chữ nằm thẳng trên nền đổi sang màu sáng (onBg). */
+const DARK = () => theme() === 'show';
+const onBg = col => !DARK() ? col : col === C.text ? '#FFFFFF' : col === C.green ? '#6EE7B7' : col === C.muted ? '#C7D2FE' : col === C.red ? '#FFD45A' : col;
+function paperShow(c, g) {
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0E1340'); bg.addColorStop(.6, '#1A2370'); bg.addColorStop(1, '#151B55'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  const sp = g.createRadialGradient(CX, 300, 20, CX, 330, 420); sp.addColorStop(0, 'rgba(120,140,255,.38)'); sp.addColorStop(1, 'rgba(120,140,255,0)'); g.fillStyle = sp; g.fillRect(0, 0, W, H);
+  [[-30, -.55, '#FFD45A'], [W + 30, .55, '#7DD3FC']].forEach(([x, r, col]) => {             // hai luồng đèn rọi chéo
+    g.save(); g.translate(x, -40); g.rotate(r); const lg = g.createLinearGradient(0, 0, 0, 900); lg.addColorStop(0, rgba(col, .20)); lg.addColorStop(1, rgba(col, 0));
+    g.fillStyle = lg; g.beginPath(); g.moveTo(-18, 0); g.lineTo(18, 0); g.lineTo(150, 900); g.lineTo(-150, 900); g.closePath(); g.fill(); g.restore(); });
+  for (let k = 0; k < 70; k++) {                                                            // lấp lánh
+    const x = rnd(k + 1) * W, y = rnd(k + 4.2) * (GROUND - 40), r = .6 + rnd(k + 9) * 1.6, a = .25 + rnd(k + 2) * .55;
+    g.fillStyle = k % 5 ? `rgba(255,255,255,${a})` : `rgba(255,212,90,${a + .2})`; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+    if (k % 9 === 0) { g.strokeStyle = `rgba(255,230,150,${a})`; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x - r * 4, y); g.lineTo(x + r * 4, y); g.moveTo(x, y - r * 4); g.lineTo(x, y + r * 4); g.stroke(); }
+  }
+  g.save(); g.strokeStyle = 'rgba(160,175,255,.10)'; g.lineWidth = 2; [150, 230, 310].forEach(r => { g.beginPath(); g.arc(CX, GROUND + 40, r, Math.PI * 1.05, Math.PI * 1.95); g.stroke(); }); g.restore();
+  const top = GROUND + 4;                                                                   // sân khấu
+  g.save(); g.shadowColor = 'rgba(255,150,60,.55)'; g.shadowBlur = 30;
+  const tg = g.createLinearGradient(0, top - 20, 0, top + 20); tg.addColorStop(0, '#FFC75A'); tg.addColorStop(1, '#FF8A3D');
+  g.fillStyle = tg; g.beginPath(); g.ellipse(CX, top, W * .62, 22, 0, 0, 7); g.fill(); g.restore();
+  g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(CX, top - 6, W * .5, 7, 0, 0, 7); g.fill();
+  const fg = g.createLinearGradient(0, top, 0, H); fg.addColorStop(0, '#C2410C'); fg.addColorStop(.25, '#8A2A10'); fg.addColorStop(1, '#3A1408'); g.fillStyle = fg;
+  g.beginPath(); g.moveTo(CX - W * .62, top); g.ellipse(CX, top, W * .62, 22, 0, Math.PI, 0, true); g.lineTo(CX + W * .62, H); g.lineTo(CX - W * .62, H); g.closePath(); g.fill();
+  for (let x = 10; x < W; x += 24) { const y = top + 24 + 3 * Math.sin(x * .02); g.fillStyle = 'rgba(255,212,90,.25)'; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); g.fillStyle = '#FFE7A0'; g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); }
+  g.fillStyle = 'rgba(255,212,90,.5)'; g.fillRect(0, top + 40, W, 2);
+  const v = g.createRadialGradient(CX, H * .42, H * .3, CX, H * .5, H * .8); v.addColorStop(0, 'rgba(0,0,20,0)'); v.addColorStop(1, 'rgba(0,0,20,.35)'); g.fillStyle = v; g.fillRect(0, 0, W, H);
+  return c;
+}
+function paperStudio(c, g) {
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#E9F0FF'); bg.addColorStop(.55, '#F6F1FF'); bg.addColorStop(1, '#FFF0DD'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  [[470, 120, 210, 'rgba(255,214,90,.42)'], [40, 330, 190, 'rgba(176,156,255,.30)'], [500, 620, 200, 'rgba(120,214,200,.28)'], [120, 760, 170, 'rgba(255,170,150,.26)']].forEach(([x, y, r, col]) => {
+    const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, col); rg.addColorStop(1, col.replace(/[\d.]+\)$/, '0)')); g.fillStyle = rg; g.fillRect(0, 0, W, H); });
+  g.fillStyle = 'rgba(40,60,140,.10)';
+  for (let y = 9; y < GROUND; y += 18) for (let x = 9 + (y / 18 % 2) * 9; x < W; x += 18) { g.beginPath(); g.arc(x, y, 1.15, 0, 7); g.fill(); }
+  g.save(); g.strokeStyle = 'rgba(60,70,160,.13)'; g.fillStyle = 'rgba(60,70,160,.13)'; g.lineWidth = 2.6; g.lineCap = g.lineJoin = 'round';
+  const dd = (x, y, r, f) => { g.save(); g.translate(x, y); g.rotate(r); g.beginPath(); f(); g.stroke(); g.restore(); };
+  dd(500, 300, .12, () => { g.moveTo(-18, 20); g.lineTo(18, 20); [[-14, 10], [-4, 24], [6, 16], [16, 30]].forEach(([x0, hh]) => { g.rect(x0 - 3, 20 - hh, 6, hh); }); });
+  dd(34, 560, -.15, () => { g.arc(0, 0, 17, 0, 6.5); g.moveTo(0, 0); g.lineTo(0, -17); g.moveTo(0, 0); g.lineTo(14, 9); });
+  dd(508, 470, .3, () => { g.rect(-14, -14, 28, 28); for (const [a, b] of [[-6, -6], [6, 6], [6, -6], [-6, 6], [0, 0]]) { g.moveTo(a + 2.4, b); g.arc(a, b, 2.4, 0, 7); } });
+  dd(30, 190, .1, () => { g.font = `900 26px ${SANS}`; g.textAlign = 'center'; g.fillText('%', 0, 9); });
+  g.restore();
+  /* mặt bàn: cạnh sáng + thân xanh đậm */
+  const top = GROUND + 2;
+  g.save(); g.shadowColor = 'rgba(20,30,80,.30)'; g.shadowBlur = 16; g.shadowOffsetY = -2;
+  const tg = g.createLinearGradient(0, top - 14, 0, top + 12); tg.addColorStop(0, '#FFFFFF'); tg.addColorStop(1, '#DCE4F7');
+  g.fillStyle = tg; g.beginPath(); g.moveTo(-10, top + 12); g.lineTo(-10, top - 6); g.quadraticCurveTo(-10, top - 14, 6, top - 14); g.lineTo(W - 6, top - 14); g.quadraticCurveTo(W + 10, top - 14, W + 10, top - 6); g.lineTo(W + 10, top + 12); g.closePath(); g.fill(); g.restore();
+  const fg = g.createLinearGradient(0, top + 12, 0, H); fg.addColorStop(0, '#2E4A9E'); fg.addColorStop(1, '#1B2A63'); g.fillStyle = fg; g.fillRect(0, top + 12, W, H - top - 12);
+  g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(0, top + 12, W, 2);
+  g.fillStyle = 'rgba(255,255,255,.07)';
+  for (let k = 0; k < 26; k++) { const x = rnd(k + 2) * W, y = top + 30 + rnd(k + 8) * (H - top - 40), r = 1.4 + rnd(k) * 2.4; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+  const v = g.createRadialGradient(W / 2, H * .42, H * .3, W / 2, H * .5, H * .8); v.addColorStop(0, 'rgba(40,50,120,0)'); v.addColorStop(1, 'rgba(40,50,120,.12)'); g.fillStyle = v; g.fillRect(0, 0, W, H);
+  return c;
+}
 function paperHinh(c, g) {
   g.fillStyle = '#F8FCFC'; g.fillRect(0, 0, W, H);
   for (let k = 0; k * 12 <= H; k++) { const b = k % 5 === 0; g.strokeStyle = b ? 'rgba(20,140,150,.22)' : 'rgba(20,140,150,.10)'; g.lineWidth = b ? 1.1 : .8; g.beginPath(); g.moveTo(0, k * 12); g.lineTo(W, k * 12); if (k * 12 <= W) { g.moveTo(k * 12, 0); g.lineTo(k * 12, H); } g.stroke(); }
@@ -329,6 +382,8 @@ function paper() {
   const g = c.getContext('2d'); g.scale(SCALE, SCALE);
   if (theme() === 'hinh') return (PAPER = paperHinh(c, g));
   if (theme() === 'cham') return (PAPER = paperCham(c, g));
+  if (theme() === 'studio') return (PAPER = paperStudio(c, g));
+  if (theme() === 'show') return (PAPER = paperShow(c, g));
   g.fillStyle = C.paper; g.fillRect(0, 0, W, H);
   for (let y = 12; y < H; y += 12) {                          // ô ly: 4 dòng nhỏ / 1 ô lớn
     const big = y % 48 === 0; g.strokeStyle = big ? 'rgba(124,138,214,.34)' : 'rgba(124,138,214,.14)'; g.lineWidth = big ? 1.1 : .8;
@@ -388,20 +443,20 @@ function drawHeader(s, lt, i) {
   const V = window.VIDEO, m = V.meta || {};
   ctx.font = `700 18px ${HAND}`;
   const tw = Math.min(300, handW(V.tag, 18) + 34);
-  tape(L + tw / 2 - 4, 82, tw, 30, -.035, theme() === 'hinh' ? 'rgba(110,220,208,.92)' : theme() === 'cham' ? 'rgba(252,165,165,.95)' : 'rgba(255,160,185,.88)', V.tag, C.text, 18);
+  tape(L + tw / 2 - 4, 82, tw, 30, -.035, theme() === 'hinh' ? 'rgba(110,220,208,.92)' : theme() === 'cham' ? 'rgba(252,165,165,.95)' : theme() === 'studio' || theme() === 'show' ? 'rgba(255,214,90,.95)' : 'rgba(255,160,185,.88)', V.tag, C.text, 18);
   if (m.handle) hand(m.handle, L + CW, 82, 15, C.muted, 'right', 150);
   if (s.type !== 'hook' && !s.caption) {
     const first = V.scenes.findIndex(x => x.type !== 'hook') === i;
-    const tw2 = hand(V.title, L, 122, 30, C.text, 'left', CW);
-    wave(L, L + tw2, 141, first ? ease((lt - .15) / .5) : 1, C.red, 3, 2.5, 3);
+    const tw2 = hand(V.title, L, 122, 30, onBg(C.text), 'left', CW);
+    wave(L, L + tw2, 141, first ? ease((lt - .15) / .5) : 1, onBg(C.red), 3, 2.5, 3);
   }
 }
 function drawProgress(t) {
   const V = window.VIDEO, p = t / V.duration;
   ctx.save(); ctx.lineCap = 'round';
-  ctx.strokeStyle = 'rgba(35,41,70,.13)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(L, 40); ctx.lineTo(L + CW, 40); ctx.stroke();
-  ctx.strokeStyle = C.ink; ctx.beginPath(); ctx.moveTo(L, 40); ctx.lineTo(L + CW * p, 40); ctx.stroke();
-  V.scenes.forEach((sc, k) => { if (!k) return; const x = L + CW * sc.t0 / V.duration, on = t >= sc.t0, b = on ? 1 + .9 * Math.exp(-(t - sc.t0) * 5) : 1; ctx.fillStyle = on ? C.ink : '#CFCBC0'; ctx.beginPath(); ctx.arc(x, 40, 3.6 * b, 0, 7); ctx.fill(); });
+  ctx.strokeStyle = DARK() ? 'rgba(255,255,255,.18)' : 'rgba(35,41,70,.13)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(L, 40); ctx.lineTo(L + CW, 40); ctx.stroke();
+  ctx.strokeStyle = DARK() ? '#FFD45A' : C.ink; ctx.beginPath(); ctx.moveTo(L, 40); ctx.lineTo(L + CW * p, 40); ctx.stroke();
+  V.scenes.forEach((sc, k) => { if (!k) return; const x = L + CW * sc.t0 / V.duration, on = t >= sc.t0, b = on ? 1 + .9 * Math.exp(-(t - sc.t0) * 5) : 1; ctx.fillStyle = on ? (DARK() ? '#FFD45A' : C.ink) : DARK() ? 'rgba(255,255,255,.3)' : '#CFCBC0'; ctx.beginPath(); ctx.arc(x, 40, 3.6 * b, 0, 7); ctx.fill(); });
   ctx.translate(L + CW * p, 40); ctx.rotate(-.75 + Math.sin(t * 12) * .05); ctx.lineJoin = 'round';
   ctx.fillStyle = '#F2D6A8'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(9, -4); ctx.lineTo(9, 4); ctx.closePath(); ctx.fill();
   ctx.fillStyle = C.text; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(3.6, -1.6); ctx.lineTo(3.6, 1.6); ctx.closePath(); ctx.fill();
@@ -410,7 +465,7 @@ function drawProgress(t) {
 }
 function stepTag(s, lt) {                                      // s.step: "BƯỚC 1"...
   ctx.save(); ctx.globalAlpha *= ease(lt / .3);
-  const w = handW(s.step, 18) + 36, ex = s.type === 'exam';    // cảnh chấm thi: nhãn bước nằm cạnh tiêu đề, không che đề bài
+  const w = handW(s.step, 18) + 36, ex = ['exam', 'quiz', 'chart'].includes(s.type);    // cảnh chấm thi: nhãn bước nằm cạnh tiêu đề, không che đề bài
   tape(ex ? L + CW - w / 2 + 4 : L + w / 2 - 2, ex ? 120 : 168, w, 28, ex ? -.04 : .03, rgba(ACC[s.type] || C.blue, .85), s.step, '#fff', 18);
   ctx.restore();
 }
@@ -917,6 +972,116 @@ const SCENES = {
     });
   },
 
+  /* ==== ĐỐ NHANH (thống kê – xác suất): VIDEO.data = { label, vals, freq } (bảng tần số dùng chung các cảnh) ====
+     quiz:  s.q (câu hỏi), s.opts ['..','..','..'], s.ans (chỉ số đúng), s.count [lúc bắt đầu, lúc hết] (đồng hồ 3-2-1),
+            s.reveal (lúc lật đáp án; -1 = đã lật sẵn), s.notes [[lúc, thẻ, 'nhãn']], s.rule { t, lines } (thẻ quy tắc thay chỗ bảng),
+            s.bump [lúc, cột, giá trị mới] (đổi số trong bảng), s.cta 'Comment…' (hiện ở cuối), s.pre: true (hiện sẵn ở khung 0 làm ảnh bìa)
+     chart: biểu đồ cột tần số; s.grow [lúc đầu, lúc cuối] (cột mọc lần lượt, đếm cỡ mẫu n; -1 = có sẵn), s.hl [lúc, cột],
+            s.pct (lúc đổi nhãn sang tần số tương đối %), s.lines [[lúc, 'công thức'], …], s.tick [lúc, dòng]
+     Mọi "lúc" là tỉ lệ 0..1 theo lời đọc. */
+  quiz(s, lt) {
+    const au = s.audio || s.dur, T = x => x == null || x < 0 ? -INF : .25 + x * au, D = VIDEO.data || { vals: [], freq: [] };
+    const ty = 172, rv = s.reveal == null ? INF : T(s.reveal), bumped = s.bump ? lt - T(s.bump[0]) : -1;
+    // bảng tần số (hoặc thẻ quy tắc thay chỗ)
+    const ra = s.rule ? ease((lt - T(s.rule.t)) / .35) : 0;
+    if (ra < 1) { ctx.save(); ctx.globalAlpha *= 1 - ra; quizTable(ty, s.pre ? 1 : back((lt - .02) / .4), s.bump, bumped); ctx.restore(); }
+    if (ra > 0) {
+      const ls = s.rule.lines, lh = ls.map(l => /\\frac/.test(l) ? 58 : 40), hh = 24 + lh.reduce((a, b) => a + b, 0);
+      pop(CX, ty + hh / 2, back((lt - T(s.rule.t)) / .4), () => {
+        sticky(L + 14, ty - 4, CW - 28, hh, C.stY, -.015);
+        let y = ty + 8; ls.forEach((l, k) => { const d = lt - T(s.rule.t) - k * .35; y += lh[k]; if (d <= 0) return; ctx.save(); ctx.globalAlpha *= ease(d / .25); text(l, CX, y - lh[k] / 2, 25, C.ink, 'center', 800, CW - 70); ctx.restore(); });
+      });
+    }
+    // câu hỏi + đồng hồ đếm ngược
+    const qy = 344, qa = (s.pre ? 1 : ease((lt - .15) / .3)) * (1 - ra);
+    ctx.save(); ctx.globalAlpha *= qa; hand(s.q, L + 8, qy, 34, onBg(C.text), 'left', CW - 84); ctx.restore();
+    if (s.count) {
+      const a = T(s.count[0]), b = T(s.count[1]), cx = L + CW - 34, r = 27;
+      if (lt > a - .3 && lt < b + .35) {
+        const p = clamp((lt - a) / (b - a)), num = 3 - Math.min(2, Math.floor(p * 3)), sub = p * 3 - Math.floor(p * 3), al = clamp((lt - a + .3) / .3) * clamp((b + .35 - lt) / .3);
+        ctx.save(); ctx.globalAlpha *= al; box(cx - r, qy - r, 2 * r, 2 * r, '#fff', null, 0, r);
+        ctx.strokeStyle = rgba(C.red, .2); ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(cx, qy, r - 3, 0, 7); ctx.stroke();
+        ctx.strokeStyle = C.red; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(cx, qy, r - 3, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - p)); ctx.stroke();
+        const sc = 1 + .35 * (1 - ease(sub / .3)); ctx.translate(cx, qy + 1); ctx.scale(sc, sc); text(String(num), 0, 0, 30, C.red, 'center', 900, 40); ctx.restore();
+      }
+    }
+    // thẻ đáp án
+    const cy0 = 392, ch = 74, gap = 18, LET = 'ABCD';
+    let lk = [CX, qy];
+    s.opts.forEach((o, k) => {
+      const y = cy0 + k * (ch + gap), ap = s.pre ? 1 : back((lt - .25 - k * .12) / .4), d = lt - rv, right = k === s.ans;
+      const shake = !right && d > 0 && d < .5 ? Math.sin(d * 50) * 6 * (1 - d / .5) : 0;
+      pop(CX, y + ch / 2, ap, () => {
+        ctx.save(); ctx.translate(shake, 0);
+        const on = d > 0, gp = ease(d / .3);
+        if (on && right) { glow(rgba(C.green, .55), 16); box(L + 6, y, CW - 12, ch, '#E9FBEF', C.green, 4, 16); noglow(); }
+        else if (on) box(L + 6, y, CW - 12, ch, '#FFF1F2', rgba(C.red, .6), 3, 16);
+        else { glow('rgba(30,40,80,.18)', 8, 3); box(L + 6, y, CW - 12, ch, '#fff', rgba(C.ink, .35), 2.5, 16); noglow(); }
+        const bc = on ? (right ? C.green : C.red) : C.ink;
+        box(L + 18, y + ch / 2 - 22, 44, 44, bc, null, 0, 22); text(LET[k], L + 40, y + ch / 2 + 1, 26, '#fff', 'center', 900, 36);
+        text(o, L + 80, y + ch / 2 + 1, 34, on && !right ? rgba(C.red, .8) : C.text, 'left', 800, 150);
+        if (on && right) tick(L + CW - 46, y + ch / 2, 34, gp, C.green, 6);
+        if (on && !right) { cross(L + CW - 46, y + ch / 2, 12, gp, C.red, 5); hline(L + 76, y + ch / 2 + 3, L + 76 + fit(o, 34, 800, 150).w + 8, y + ch / 2 - 3, gp, C.red, 3.5, 40 + k, 2); }
+        (s.notes || []).forEach(([t, ki, tx]) => { if (ki !== k) return; const dn = lt - T(t); if (dn <= 0) return; ctx.save(); ctx.globalAlpha *= ease(dn / .3); hand(tx, L + CW - 80, y + ch / 2 + 2, 27, C.red, 'right', 220); ctx.restore(); if (dn < 1.2) lk = [L + CW - 160, y + ch / 2]; });
+        ctx.restore();
+      });
+      if (!s.pre && lt - .25 - k * .12 < .4 && lt > .2) lk = [CX, y + ch / 2];
+      if (d > 0 && d < 1 && right) lk = [CX, y + ch / 2];
+    });
+    let bot = cy0 + s.opts.length * (ch + gap) - gap;
+    if (s.cta) {                                                     // nút "Comment đáp án nhé!"
+      const ct = T(s.cta.t ?? .85), dc = lt - ct, y = bot + 18;
+      if (dc > 0) pop(CX, y + 24, back(dc / .4), () => { glow(rgba(C.blue, .45), 12, 3); box(CX - 150, y, 300, 48, C.blue, null, 0, 24); noglow(); text('💬 ' + (s.cta.s || s.cta), CX, y + 25, 24, '#fff', 'center', 800, 280); });
+      bot = y + 48;
+    }
+    if (s.bump && bumped > 0 && bumped < 1.4) lk = [quizCellX(s.bump[1]), ty + 70];
+    BOT = bot + 6; look(lk[0], lk[1]);
+  },
+
+  chart(s, lt) {
+    const au = s.audio || s.dur, T = x => x == null || x < 0 ? -INF : .25 + x * au, D = VIDEO.data, n = D.vals.length;
+    const gx = L + 52, gw = CW - 70, gy = 252, gh = 230, base = gy + gh, bw = gw / n, tot = D.freq.reduce((a, b) => a + b, 0), mx = Math.max(...D.freq);
+    const pa = s.pct == null ? 0 : ease((lt - T(s.pct)) / .5), g0 = s.grow ? T(s.grow[0]) : -INF, g1 = s.grow ? T(s.grow[1]) : -INF, gt = k => g0 + (g1 - g0) * k / n;
+    card(L, 192, CW, 346, -.004, false);
+    // trục
+    hline(gx - 6, base, gx + gw + 4, base, 1, C.text, 3, 71, 1); hline(gx - 6, base, gx - 6, gy - 16, 1, C.text, 3, 72, 1);
+    ctx.save(); ctx.globalAlpha *= 1 - pa; text('Tần số', gx - 2, gy - 30, 19, C.muted, 'left', 800, 160); ctx.restore();
+    ctx.save(); ctx.globalAlpha *= pa; text('Tần số tương đối', gx - 2, gy - 30, 19, C.purple, 'left', 800, 220); ctx.restore();
+    text(D.label || 'Giá trị', gx + gw + 2, base + 42, 18, C.muted, 'right', 800, 120);
+    let sum = 0, cur = -1, lk = [CX, gy + gh / 2];
+    D.vals.forEach((v, k) => {
+      const d = lt - gt(k), p = s.grow && s.grow[0] >= 0 ? ease(d / .4) : 1; if (p > 0) { sum += D.freq[k]; cur = k; }
+      const x = gx + bw * k + bw * .18, w = bw * .64, h = gh * .92 * D.freq[k] / mx * p, isH = s.hl && lt > T(s.hl[0]) && s.hl[1] === k;
+      const col = isH ? C.orange : C.blue;
+      text(String(v), x + w / 2, base + 20, 25, C.text, 'center', 800, bw);
+      if (p <= 0) return;
+      const gr = ctx.createLinearGradient(0, base - h, 0, base); gr.addColorStop(0, rgba(col, .95)); gr.addColorStop(1, rgba(col, .7));
+      if (isH) glow(rgba(C.orange, .6), 14);
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.roundRect(x, base - h, w, h, [7, 7, 0, 0]); ctx.fill(); noglow();
+      const ly = base - h - 15, fr = String(D.freq[k]), pc = String(Math.round(D.freq[k] / tot * 1000) / 10).replace('.', ',') + '%';
+      ctx.save(); ctx.globalAlpha *= p * (1 - pa); text(fr, x + w / 2, ly, 25, C.ink, 'center', 900, bw + 6); ctx.restore();
+      if (pa > 0) { ctx.save(); ctx.globalAlpha *= pa; text(pc, x + w / 2, ly, 20, C.purple, 'center', 900, bw + 8); ctx.restore(); }
+      if (s.grow && d > 0 && d < .6) lk = [x + w / 2, base - h];
+    });
+    if (s.grow && s.grow[0] >= 0) {                                   // đếm cỡ mẫu
+      const cx = L + CW - 70, cy = gy - 28, done = lt > gt(n - 1) + .4, sc = done ? 1 + .25 * (1 - ease((lt - gt(n - 1) - .4) / .3)) : 1;
+      ctx.save(); ctx.translate(cx, cy); ctx.scale(sc, sc); box(-62, -20, 124, 40, done ? C.green : '#fff', done ? null : rgba(C.ink, .4), 2, 20); text('n = ' + sum, 0, 1, 23, done ? '#fff' : C.ink, 'center', 900, 116); ctx.restore();
+    } else if (!s.grow) { const cx = L + CW - 70, cy = gy - 28; box(cx - 62, cy - 20, 124, 40, C.green, null, 0, 20); text('n = ' + tot, cx, cy + 1, 23, '#fff', 'center', 900, 116); }
+    if (s.hl && lt > T(s.hl[0]) && lt < T(s.hl[0]) + 1.2) { const k = s.hl[1]; lk = [gx + bw * (k + .5), base - gh * .5]; }
+    // dòng tính bên dưới
+    let y = 552; (s.lines || []).forEach(([t, l], k) => {
+      const hgt = /\\frac/.test(l) ? 62 : 44, d = lt - T(t); y += hgt / 2;
+      if (d > 0) {
+        ctx.save(); ctx.beginPath(); ctx.rect(L, y - hgt / 2, 30 + (CW - 30) * ease(d / .6), hgt); ctx.clip();
+        const w = text(l, L + 14, y, 27, onBg(C.green), 'left', 800, CW - 70); ctx.restore();
+        if (s.tick && s.tick[1] === k) tick(L + 30 + w, y, 28, (lt - T(s.tick[0])) / .3, onBg(C.green), 6);
+        if (d < 1) lk = [L + 14 + Math.min(w, CW - 70) * ease(d / .6), y];
+      }
+      y += hgt / 2 + 6;
+    });
+    BOT = Math.max(548, y); look(lk[0], lk[1]);
+  },
+
   exam(s, lt) { examDraw(s, lt); },
 
   outro(s, lt) {
@@ -1140,6 +1305,32 @@ function examDraw(s, lt) {
   if (lk) look(lk[0], lk[1]); else look(CX, 330);
 }
 
+/* bảng tần số của cảnh Đố nhanh */
+const quizCellX = k => { const n = (VIDEO.data.vals || []).length, hw = 112, cw_ = (CW - hw) / n; return L + hw + cw_ * (k + .5); };
+function quizTable(ty, a, bump, bd) {
+  const D = VIDEO.data, n = D.vals.length, hw = 112, cw_ = (CW - hw) / n, rh = 58;
+  pop(CX, ty + rh, a, () => {
+    card(L, ty - 6, CW, rh * 2 + 12, 0, false);
+    hline(L + 8, ty + rh, L + CW - 8, ty + rh, 1, C.ink, 2.2, 91, 2);
+    for (let k = 0; k < n; k++) hline(L + hw + cw_ * k, ty + 4, L + hw + cw_ * k, ty + 2 * rh - 4, 1, C.ink, 2.2, 92 + k, 2);
+    text(D.label || 'Giá trị', L + hw / 2, ty + rh / 2, 24, C.red, 'center', 800, hw - 12);
+    text('Tần số', L + hw / 2, ty + rh * 1.5, 24, C.red, 'center', 800, hw - 12);
+    D.vals.forEach((v, k) => {
+      const cx = L + hw + cw_ * (k + .5); text(String(v), cx, ty + rh / 2, 27, C.ink, 'center', 800, cw_ - 6);
+      let fv = D.freq[k];
+      if (bump && bump[1] === k && bd > 0) {
+        hl(cx - cw_ / 2 + 5, ty + rh + 8, cw_ - 10, rh - 16, bd / .3, C.hlY, 77);
+        const m = ease((bd - .2) / .3); fv = m > .5 ? bump[2] : fv;
+        const sc = m > 0 && m < 1 ? 1 + .4 * Math.sin(m * Math.PI) : 1;
+        ctx.save(); ctx.translate(cx, ty + rh * 1.5); ctx.scale(sc, sc); text(String(fv), 0, 0, 27, m > .5 ? C.orange : C.ink, 'center', 900, cw_ - 6); ctx.restore();
+        if (bd < 1.6) { ctx.save(); ctx.globalAlpha *= clamp(bd / .2) * clamp((1.6 - bd) / .4); hand('+' + (bump[2] - D.freq[k]), cx + 4, ty + rh * 2 + 18 - 14 * ease(bd / 1.2), 26, C.orange, 'center', 60); ctx.restore(); }
+        return;
+      }
+      text(String(fv), cx, ty + rh * 1.5, 27, C.ink, 'center', 800, cw_ - 6);
+    });
+  });
+}
+
 /* tọa độ hình: [x, y] | 'foot B AC' (chân đường vuông góc) | 'meet BD CE' (giao điểm) – máy tự tính nên góc vuông luôn chính xác */
 function figPts(F) {
   if (F._p) return F._p; const P = {};
@@ -1337,6 +1528,17 @@ function owlPose(t) {
   else if (ty === 'geo') {
     P.point = true; P.J = (s.lines || []).map(l => [.25 + l.t * s.audio, .22, 7]);
     if (s.bad != null && lt > s.bad * s.audio) { P.mood = 'meh'; P.brow = -1; } if (s.cheer != null && lt > s.cheer * s.audio) P.mood = 'cheer';
+  } else if (ty === 'quiz' || ty === 'chart') {
+    const au = s.audio || s.dur, T = x => .25 + x * au; P.point = true;
+    if (ty === 'quiz') {
+      if (s.count && lt > T(s.count[0]) - .2 && lt < T(s.count[1])) { P.mood = 'wow'; P.J = [0, 1, 2].map(k => [T(s.count[0]) + (T(s.count[1]) - T(s.count[0])) * k / 3, .2, 6]); }
+      if (s.reveal != null && s.reveal >= 0 && lt > T(s.reveal)) P.mood = 'cheer';
+      if (s.reveal != null && s.reveal < 0) P.mood = 'happy';
+      if (s.notes) s.notes.forEach(([t]) => { if (lt > T(t) && lt < T(t) + 1.2) { P.mood = 'meh'; P.brow = -1; } });
+    } else {
+      if (s.grow && s.grow[0] >= 0) P.J = VIDEO.data.vals.map((_, k) => [T(s.grow[0]) + (T(s.grow[1]) - T(s.grow[0])) * k / VIDEO.data.vals.length, .18, 6]);
+      if (s.tick && lt > T(s.tick[0])) P.mood = 'cheer';
+    }
   } else if (ty === 'exam') {
     const au = s.audio || s.dur, E = (s.ops || []).filter(o => o[0] >= 0 && o[1] !== 'zoom').map(o => [.25 + o[0] * au, o[1], o[4] || {}]).sort((a, b) => a[0] - b[0]);
     P.point = true; P.J = E.map(([t]) => [t, .22, 7]); let last = null; E.forEach(e => { if (lt >= e[0]) last = e; });
@@ -1564,6 +1766,7 @@ async function loadOwl() {
     for (const q in o.mouth) o.mouth[q].img = await im(o.mouth[q].s);
     if (o.skin) o.skin.img = await im(o.skin.s);
     if (o.pen) o.pen.img = await im(o.pen.s);
+    if (o.rim) o.rim.img = await im(o.rim.s);
     const b = atob(o.maps), n = o.gw * o.gh; o.map = [0, 1, 2].map(j => Float32Array.from({ length: n }, (_, i) => b.charCodeAt(j * n + i) / 255));
   }
   const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
@@ -1631,6 +1834,28 @@ function owlFace4(o, mouth, lid, lidR, arc) {
     else { g.moveTo(x - R, ly - 6); g.quadraticCurveTo(x, ly + 12, x + R, ly - 6); }
     g.stroke(); g.restore();
   });
+  return g;
+}
+/* cú v5 (owl.js có OWL.v = 5): 6 dáng p1..p6, mỗi dáng có khẩu hình c a u o e x; mí mắt chớp vẽ bằng code */
+const OWL_POSE5 = { a1: 'p1', b: 'p3', a2: 'p2', a3: 'p4', a4: 'p6', end: 'p5' };
+function owlFace5(o, mouth, lid, lidR) {
+  const g = oIn.getContext('2d', { willReadFrequently: true });
+  g.clearRect(0, 0, oIn.width, oIn.height); g.drawImage(o.img, 0, 0);
+  if (mouth !== 'base' && o.mouth[mouth]) { const m = o.mouth[mouth]; g.drawImage(m.img, m.x, m.y); }
+  o.eyes.forEach(([x, y, rx], k) => {
+    const l = k ? Math.max(lid, lidR) : lid; if (l < .06) return;
+    const R = rx * 1.2, ly = y - R + 2 * R * Math.min(1, l), full = l > .92;
+    g.save(); g.beginPath(); g.arc(x, y, R, 0, 7); g.clip();
+    const gr = g.createLinearGradient(0, y - R, 0, full ? y + R : ly); gr.addColorStop(0, '#FFF6E2'); gr.addColorStop(1, '#F4DDB6');
+    g.fillStyle = gr; g.beginPath(); g.moveTo(x - R - 2, y - R - 2); g.lineTo(x + R + 2, y - R - 2);
+    if (full) { g.lineTo(x + R + 2, y + R + 2); g.lineTo(x - R - 2, y + R + 2); } else { g.lineTo(x + R + 2, ly - 6); g.quadraticCurveTo(x, ly + 12, x - R - 2, ly - 6); }
+    g.closePath(); g.fill();
+    g.strokeStyle = '#2B1A12'; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath();
+    if (full) { g.moveTo(x - R * .62, y + 2); g.quadraticCurveTo(x, y + R * .42, x + R * .62, y + 2); }
+    else { g.moveTo(x - R, ly - 6); g.quadraticCurveTo(x, ly + 12, x + R, ly - 6); }
+    g.stroke(); g.restore();
+  });
+  if (o.rim && Math.max(lid, lidR) >= .06) g.drawImage(o.rim.img, o.rim.x, o.rim.y);   // vẽ lại gọng kính đè lên mí
   return g;
 }
 function owlBadge(x, y) {                                    // thẻ GIÁM KHẢO đeo trước ngực (đơn vị: điểm ảnh của cú)
@@ -1702,11 +1927,12 @@ function speech(x, y, b, dir) {                              // bong bóng tho�
 }
 
 function drawOwl(t) {
-  const P = owlPose(t), { s, lt } = P, i = sceneAt(t), key = owlKey(P), v4 = !!OWLS.n, o = v4 ? OWLS.n : OWLS[key];
+  const P = owlPose(t), { s, lt } = P, i = sceneAt(t), key = owlKey(P), v5 = OWLS.v >= 5, v4 = !!OWLS.n;
+  const o = v5 ? OWLS[P.ty === 'geo' && key === 'b' ? 'p1' : OWL_POSE5[P.ty === 'outro' && key === 'a1' ? 'end' : key]] : v4 ? OWLS.n : OWLS[key];   // cảnh hình có bảng lời ghi sát bên: dùng dáng gọn p1
   // chỗ đứng: nhảy từ chỗ cũ sang chỗ mới trong lúc lật trang
   let sp = owlSpot(i), hopS = 0;
   if (i > 0 && lt < .5) { const p0 = owlSpot(i - 1), e = lt / .5, k = e * e * (3 - 2 * e); hopS = -Math.min(46, Math.abs(sp.x - p0.x) * .22) * Math.sin(e * Math.PI); sp = { h: p0.h + (sp.h - p0.h) * k, x: p0.x + (sp.x - p0.x) * k }; }
-  const S_ = sp.h / (v4 ? 600 : 563);
+  const S_ = sp.h / (v5 ? o.hgt * 1.02 : v4 ? 600 : 563);
   const j = jumps(lt, P.J), j0 = jumps(lt - .05, P.J), vy = (j.y - j0.y) / .05;
   const enter = 1, hop = (j.y * .8 + P.bob) * sp.h / 150 + hopS;
   // đổi tư thế: lún xuống rồi bật lên để che chỗ nối
@@ -1738,7 +1964,7 @@ function drawOwl(t) {
   const sil = !P.talk || (P.ty === 'trap' && lt < .35);
   const mouth = v4 ? (sil ? OWL_REST4[key] : P.vz || 'c') : sil ? OWL_REST[key] : P.o > .68 && P.mc !== 'e' ? 'w' : P.o > .34 ? 'm' : 'c';
   const arc = cheerArc(P, ch, t);
-  const g = v4 ? owlFace4(o, mouth, blinkAmt(t), P.wink, arc) : owlFace(o, P, mouth, blinkAmt(t), P.wink, arc);
+  const g = v5 ? owlFace5(o, sil ? 'base' : P.vz || 'c', blinkAmt(t), P.wink) : v4 ? owlFace4(o, mouth, blinkAmt(t), P.wink, arc) : owlFace(o, P, mouth, blinkAmt(t), P.wink, arc);
   owlWarp(o, g, A);
 
   ctx.save(); ctx.translate(sp.x, baseY);
@@ -1748,7 +1974,7 @@ function drawOwl(t) {
   ctx.rotate(Math.sin(t * 1.9) * .008);
   ctx.translate(-o.foot[0], -o.foot[1]);
   glow('rgba(60,40,10,.30)', 5, 2.5); ctx.drawImage(oOut, 0, 0, o.w + 2 * MG, o.h + 2 * MG, -MG, -MG, o.w + 2 * MG, o.h + 2 * MG); noglow();
-  if (key === 'a4') {                                        // ngôi sao bật ra trên ngón cái
+  if (key === 'a4' && OWLS.star) {                           // ngôi sao bật ra trên ngón cái
     const q = OWLS.star, b = back((keySince(t, 'a4') - .12) / .4); ctx.save(); ctx.translate(v4 ? o.tip[0] - 8 : 452, (v4 ? o.tip[1] - 70 : 158) + Math.sin(t * 4) * 5); ctx.rotate(Math.sin(t * 3) * .12 + (1 - clamp(b)) * -2); ctx.scale(b, b); ctx.drawImage(q.img, -q.w / 2, -q.h / 2); ctx.restore();
   }
   if (v4 && theme() === 'cham' && o.chest) owlBadge(o.chest[0], o.chest[1]);
@@ -1765,7 +1991,8 @@ function drawOwl(t) {
     text('♥', sp.x - sp.h * .5 - k % 2 * 26 + Math.sin(u * 8 + k) * 7, headY - u * 78, 20 + k * 4, ['#EC4899', '#F43F5E', '#F472B6', '#FB7185'][k], 'center', 900, INF); ctx.restore();
   });
   const b = owlSay(P, i);
-  if (b && enter >= 1 && !(i > 0 && lt < .5)) speech(sp.x + dir * sp.h * (key === 'a4' ? .56 : key === 'a3' ? .41 : .51), baseY - sp.h * (key === 'a4' ? .36 : .78), b, dir);
+  const bx5 = v5 ? (dir > 0 ? o.w - o.foot[0] : o.foot[0]) / (o.hgt * 1.02) + .03 : 0;
+  if (b && enter >= 1 && !(i > 0 && lt < .5)) speech(sp.x + dir * sp.h * (v5 ? bx5 : key === 'a4' ? .56 : key === 'a3' ? .41 : .51), baseY - sp.h * (key === 'a4' ? .36 : .78), b, dir);
 }
 function keySince(t, k) { for (let d = 0; d < 1; d += 1 / 30) if (t - d < 0 || keyAt(t - d) !== k) return d; return 1; }
 function cheerArc(P, ch, t) {                                // mắt cười ^ ^ trong nhịp ăn mừng đầu tiên
@@ -1837,6 +2064,14 @@ function render(t) {
   drawProgress(t);
   if (OWLS) drawOwl(t); else drawMascot(t);
   if ((V.meta || {}).subtitles) subtitles(s, lt);
+  watermark();
+}
+/* chữ mờ tên kênh: meta.wm = '' để tắt, meta.wm = 'chữ khác' để đổi */
+function watermark() {
+  const m = VIDEO.meta || {}, tx = m.wm == null ? 'Sổ Tay Mẹo Toán' : m.wm; if (!tx) return;
+  ctx.save(); ctx.globalAlpha = m.wmAlpha || .07; ctx.translate(CX, H * .47); ctx.rotate(-.33);
+  ctx.font = `900 58px ${SANS}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = DARK() ? '#FFFFFF' : '#5B4636'; ctx.fillText(tx, 0, 0);
+  ctx.restore();
 }
 
 /* ---------- tiếng động: danh sách [giây, tên, âm lượng 0..1], export.js trộn vào dưới giọng đọc (tắt: meta.sfx: false) ---------- */
@@ -1859,6 +2094,12 @@ window.__sfx = () => {
     else if (ty === 'graph') { const T = graphTimes(s); if (!s.bad) (s.points || []).forEach((_, k) => on(T.pT(k), 'tap', .8)); on(T.cT, 'write', .8); if (s.bad) on(T.cT + T.cD + .1, 'stamp', .7); }
     else if (ty === 'signs') s.items.forEach((_, k) => on(signT(s, k), 'pop', .8));
     else if (ty === 'geo') { if (s.stamp) on(.12, 'stamp'); s.ops.forEach(o => { if (o[0] >= 0 && o[1] !== 'poly') on(.25 + o[0] * s.audio, { seg: 'write', diag: 'write', edge: 'write', loop: 'write', circ: 'write', arc: 'write', ang: 'pop', tick: 'tap', circle: 'write', right: 'pop', pt: 'tap', ring: 'write' }[o[1]], .6); }); if (s.cheer != null) on(s.cheer * s.audio, 'ding', .8); }
+    else if (ty === 'quiz') { const T = x => .25 + x * s.audio; if (s.pre) on(.05, 'pop'); else s.opts.forEach((_, k) => on(.3 + k * .12, 'pop', .5));
+      if (s.count) [0, 1, 2].forEach(k => on(T(s.count[0]) + (T(s.count[1]) - T(s.count[0])) * k / 3, 'tick', .8));
+      if (s.reveal != null && s.reveal >= 0) { on(T(s.reveal), 'ding', .8); on(T(s.reveal) + .1, 'tap', .6); }
+      (s.notes || []).forEach(([t]) => on(T(t), 'write', .6)); if (s.rule) on(T(s.rule.t), 'pop', .7); if (s.bump) on(T(s.bump[0]), 'pop', .8); if (s.cta) on(T(s.cta.t ?? .85), 'pop', .7); }
+    else if (ty === 'chart') { const T = x => .25 + x * s.audio, n = VIDEO.data.vals.length; if (s.grow && s.grow[0] >= 0) for (let k = 0; k < n; k++) on(T(s.grow[0]) + (T(s.grow[1]) - T(s.grow[0])) * k / n, 'pop', .45);
+      (s.lines || []).forEach(([t]) => on(T(t), 'write', .6)); if (s.tick) on(T(s.tick[0]), 'ding', .7); if (s.pct != null) on(T(s.pct), 'pop', .6); }
     else if (ty === 'exam') { const M = { write: 'write', ring: 'write', hl: 'write', strike: 'write', cross: 'tap', tick: 'ding', note: 'write', brace: 'write', score: 'ding', dehl: 'write', card: 'pop', arrow: 'write', stamp: 'stamp' }; (s.ops || []).forEach(o => { if (o[0] >= 0 && M[o[1]]) on(.25 + o[0] * s.audio, M[o[1]], o[1] === 'tick' ? .6 : .7); }); if (s.caption) on(.05, 'pop'); }
     else if (ty === 'outro') { on(.2, 'tada'); on(Math.max(1, (s.audio || 0) * .72), 'pop', .9); }
   });

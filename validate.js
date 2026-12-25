@@ -7,8 +7,8 @@ const TYPES = {
   trap: ['lines'], steps: ['lines'], outro: ['answer', 'cta'], chapter: ['num', 'title'],
   compare: ['left', 'right'], recap: ['items'], table: ['x', 'y', 'order'], graph: ['fn', 'x', 'y'],
   signs: ['title', 'items'], geo: ['fig', 'ops'], exam: ['ops']
-};
-const PAD = { hook: .25, chapter: .3, problem: 2.2, rule: .6, trap: .5, steps: .8, outro: 1.6, compare: .8, recap: 1.2, table: .6, graph: .8, signs: .8, geo: .7, exam: .6 };
+, quiz: ['q', 'opts'], chart: []};
+const PAD = { hook: .25, chapter: .3, problem: 2.2, rule: .6, trap: .5, steps: .8, outro: 1.6, compare: .8, recap: 1.2, table: .6, graph: .8, signs: .8, geo: .7, exam: .6, quiz: .6, chart: .8 };
 const PAD_LONG = { hook: .5, chapter: .5, problem: 3.2, rule: 1, trap: .8, steps: 1.4, outro: 2, compare: 1.2, recap: 1.6, table: 1, graph: 1.2 };
 const BAD_TTS = /[\^²³₀-₉∫√∈≈⇒→−=\/·×÷π∞≤≥≠∑*_{}<>|\\]/;
 
@@ -52,6 +52,8 @@ for (const f of collect(process.argv.slice(2))) {
         (s.ops || []).forEach(o => { if (!['seg', 'diag', 'edge', 'loop', 'poly', 'circ', 'arc', 'ang', 'tick', 'circle', 'right', 'ring', 'pt'].includes(o[1])) err.push(`${w}: nét vẽ "${o[1]}" không hợp lệ`); });
       }
     }
+    if ((s.type === 'quiz' || s.type === 'chart') && !(V.data && V.data.vals && V.data.freq && V.data.vals.length === V.data.freq.length)) err.push(`${w}: thiếu VIDEO.data { vals, freq } cùng độ dài`);
+    if (s.type === 'quiz' && (s.ans != null && !s.opts[s.ans])) err.push(`${w}: ans không khớp opts`);
     if (s.type === 'exam') {                                      // POV chấm thi: dòng phải có trong VIDEO.exam.rows
       const R = (V.exam || {}).rows || [], K = ['write', 'ring', 'hl', 'strike', 'cross', 'tick', 'note', 'brace', 'dehl', 'score', 'card', 'arrow', 'stamp', 'zoom', 'blank'];
       if (!V.exam) err.push(`${w}: thiếu VIDEO.exam (de, rows)`);
@@ -68,7 +70,7 @@ for (const f of collect(process.argv.slice(2))) {
       if (!Number.isFinite(fn((s.plot.x[0] + s.plot.x[1]) / 2))) err.push(`${w}: plot.fn không ra số`);
     } catch (e) { err.push(`${w}: plot.fn lỗi: ${e.message}`); }
   });
-  if (V.scenes[0].type !== 'hook' && !V.scenes[0].caption) warn.push('cảnh đầu nên là hook');
+  if (V.scenes[0].type !== 'hook' && !V.scenes[0].caption && V.scenes[0].type !== 'quiz') warn.push('cảnh đầu nên là hook');
   const [lo, hi] = long ? [240, 420] : (V.meta && V.meta.target) || [50, 65];
   if (est < lo || est > hi) warn.push(`độ dài ước tính ${est.toFixed(0)}s (mục tiêu ${long ? '4-7 phút' : lo + '-' + hi + 's'})`);
   const name = path.basename(f);
