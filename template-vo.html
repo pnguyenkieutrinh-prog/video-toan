@@ -1536,7 +1536,7 @@ function solidDraw(s, lt) {
     const FS = s.fs || (shp === 'none' ? 32 : 27), hgt = (/\\frac/.test(l) ? 62 : 44) * Math.max(1, FS / 27 * .95), d = lt - T(t); y += hgt / 2;
     if (d > 0) {
       ctx.save(); ctx.beginPath(); ctx.rect(L, y - hgt / 2, 30 + (CW - 30) * ease(d / .6), hgt); ctx.clip();
-      const w = CEN ? text(l, CX, y, FS, onBg(C.green), 'center', 800, CW - 40) : text(l, L + 14, y, FS, onBg(C.green), 'left', 800, CW - 70); ctx.restore();
+      const LC = (s.lc && s.lc[k]) || onBg(C.green), w = CEN ? text(l, CX, y, FS, LC, 'center', 800, CW - 40) : text(l, L + 14, y, FS, LC, 'left', 800, CW - 70); ctx.restore();
       if (s.tick && s.tick[1] === k) tick(CEN ? CX + w / 2 + 30 : L + 44 + w, y, 28, (lt - T(s.tick[0])) / .3, onBg(C.green), 6);
       if (d < 1) lk = CEN ? [CX, y] : [L + 14 + Math.min(w, CW - 70) * ease(d / .6), y];
     }
