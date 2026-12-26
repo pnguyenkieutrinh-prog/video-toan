@@ -1446,7 +1446,7 @@ function gridDraw(s, lt) {
    s.unroll (trụ) lúc trải mặt xung quanh thành hình chữ nhật, s.uw nhãn cạnh trên, s.uh chữ trong hình; s.lines, s.tick */
 function solidDraw(s, lt) {
   const au = s.audio || s.dur, T = x => x == null || x < 0 ? -INF : .25 + x * au, ink = '#FFFFFF', acc = '#FFD45A', shp = s.shape || 'cyl';
-  const cx = L + 130, ty0 = 240, rx = 100, ry = 26, HH = 262, by = ty0 + HH, R = 128, cy = ty0 + HH / 2, gy = R * .27;
+  const CEN = !!s.center, K = CEN ? 1.15 : 1, cx = CEN ? CX : L + 130, ty0 = CEN ? 222 : 240, rx = 100 * K, ry = 26 * K, HH = 262 * K, by = ty0 + HH, R = 128 * K, cy = ty0 + HH / 2, gy = R * .27;
   const p = s.draw && s.draw[0] >= 0 ? clamp((lt - T(s.draw[0])) / Math.max(.3, T(s.draw[1]) - T(s.draw[0]))) : 1, seg = (a, b) => clamp((p - a) / (b - a));
   let lk = [cx, cy];
   ctx.save(); ctx.lineCap = ctx.lineJoin = 'round';
@@ -1532,13 +1532,13 @@ function solidDraw(s, lt) {
     }
   }
   ctx.restore();
-  let y = shp === 'none' ? 196 : by + (shp === 'cone' ? 80 : 56); (s.lines || []).forEach(([t, l], k) => {
+  let y = shp === 'none' ? 196 : by + (shp === 'cone' ? 80 : 56) * (CEN ? .85 : 1); (s.lines || []).forEach(([t, l], k) => {
     const FS = s.fs || (shp === 'none' ? 32 : 27), hgt = (/\\frac/.test(l) ? 62 : 44) * Math.max(1, FS / 27 * .95), d = lt - T(t); y += hgt / 2;
     if (d > 0) {
       ctx.save(); ctx.beginPath(); ctx.rect(L, y - hgt / 2, 30 + (CW - 30) * ease(d / .6), hgt); ctx.clip();
-      const w = text(l, L + 14, y, FS, onBg(C.green), 'left', 800, CW - 70); ctx.restore();
-      if (s.tick && s.tick[1] === k) tick(L + 44 + w, y, 28, (lt - T(s.tick[0])) / .3, onBg(C.green), 6);
-      if (d < 1) lk = [L + 14 + Math.min(w, CW - 70) * ease(d / .6), y];
+      const w = CEN ? text(l, CX, y, FS, onBg(C.green), 'center', 800, CW - 40) : text(l, L + 14, y, FS, onBg(C.green), 'left', 800, CW - 70); ctx.restore();
+      if (s.tick && s.tick[1] === k) tick(CEN ? CX + w / 2 + 30 : L + 44 + w, y, 28, (lt - T(s.tick[0])) / .3, onBg(C.green), 6);
+      if (d < 1) lk = CEN ? [CX, y] : [L + 14 + Math.min(w, CW - 70) * ease(d / .6), y];
     }
     y += hgt / 2 + 6;
   });
