@@ -1512,6 +1512,7 @@ function solidDraw(s, lt) {
       if (s.ll) { const ang = Math.atan2(B[1] - S[1], B[0] - S[0]); rotText(s.ll, (S[0] + B[0]) / 2 + 24, (S[1] + B[1]) / 2 - 8, ang); }
       ctx.restore(); if (e4 < 1) lk = [cx + rx / 2, by];
     }
+  } else if (shp === 'none') {                                          // chỉ có dòng tính (chữa đề)
   } else {                                                              // hình cầu
     if (hk > 0 && hkind === 'surf') { ctx.fillStyle = rgba(acc, .3 * hk); ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill(); }
     if (hk > 0 && hkind === 'great') { ctx.fillStyle = rgba(acc, .42 * hk); ctx.beginPath(); ctx.ellipse(cx, cy, R, gy, 0, 0, 7); ctx.fill(); }
@@ -1531,17 +1532,17 @@ function solidDraw(s, lt) {
     }
   }
   ctx.restore();
-  let y = by + (shp === 'cone' ? 80 : 56); (s.lines || []).forEach(([t, l], k) => {
-    const hgt = /\\frac/.test(l) ? 62 : 44, d = lt - T(t); y += hgt / 2;
+  let y = shp === 'none' ? 196 : by + (shp === 'cone' ? 80 : 56); (s.lines || []).forEach(([t, l], k) => {
+    const FS = s.fs || (shp === 'none' ? 32 : 27), hgt = (/\\frac/.test(l) ? 62 : 44) * Math.max(1, FS / 27 * .95), d = lt - T(t); y += hgt / 2;
     if (d > 0) {
       ctx.save(); ctx.beginPath(); ctx.rect(L, y - hgt / 2, 30 + (CW - 30) * ease(d / .6), hgt); ctx.clip();
-      const w = text(l, L + 14, y, 27, onBg(C.green), 'left', 800, CW - 70); ctx.restore();
+      const w = text(l, L + 14, y, FS, onBg(C.green), 'left', 800, CW - 70); ctx.restore();
       if (s.tick && s.tick[1] === k) tick(L + 44 + w, y, 28, (lt - T(s.tick[0])) / .3, onBg(C.green), 6);
       if (d < 1) lk = [L + 14 + Math.min(w, CW - 70) * ease(d / .6), y];
     }
     y += hgt / 2 + 6;
   });
-  BOT = Math.max(by + ry + 20, y); look(lk[0], lk[1]);
+  BOT = shp === 'none' ? y : Math.max(by + ry + 20, y); look(lk[0], lk[1]);
 }
 /* thẻ tình huống thay cho bảng (cảnh quiz có s.top = { lines: [...], icon: 'dice' | 'cards' | 'coin' }) */
 function dieFace(x, y, z, v, col = C.ink) {
