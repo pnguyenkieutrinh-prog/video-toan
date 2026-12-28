@@ -16,7 +16,7 @@
         pad: .2, say: '',
         tts: 'Chỉ ra hai góc vuông rồi kết luận luôn là thiếu ý! Bài bốn điểm cùng thuộc đường tròn, viết sao cho đủ?' },
       { type: 'quiz', pre: true, top: { icon: 'cards', lines: ['ΔABC nhọn, đường cao BE, CF', 'Chứng minh B, C, E, F', 'cùng thuộc một đường tròn'] },
-        q: 'Tâm đường tròn là điểm nào?', opts: ['Trung điểm của BC', 'Giao điểm của BE và CF'], ans: 0, optW: 330, reveal: .8, pad: .3, say: 'Chuẩn!', sayAt: .88,
+        q: 'Tâm đường tròn là điểm nào?', opts: ['Trung điểm của BC', 'Giao điểm của BE và CF'], ans: 0, optW: 280, reveal: .8, pad: .3, say: 'Chuẩn!', sayAt: .88,
         tts: 'Tam giác nhọn A B C, đường cao B E, C F. Tâm đường tròn qua B, C, E, F ở đâu? Đáp án A, trung điểm B C!' },
       { type: 'geo', step: 'Ý 1', fig: 'h', cheer: 2, pad: .3,
         ops: [...base, [-1, 'pt', 'ABCEF'], [.2, 'poly', 'BEC', { fill: 'rgba(96,165,250,.4)' }], [.24, 'right', 'BEC', { c: 'blue', lab: '' }], [.5, 'poly', 'BFC', { fill: 'rgba(250,204,21,.42)' }], [.54, 'right', 'BFC', { c: 'blue', lab: '' }], [.8, 'diag', 'BC', { c: 'red', w: 9 }]],
