@@ -3,7 +3,7 @@
 window.VIDEO = {
   tag: 'Viết đủ điểm_Tập 3',
   title: 'Lập phương trình: gọi ẩn',
-  meta: { theme: 'blue', ground: 860, target: [26, 42] },
+  meta: { theme: 'dem', ground: 860, target: [26, 42] },
   scenes: [
     { type: 'solid', shape: 'none', center: true, fs: 50, step: 'BẪY',
       lines: [[-1, '“Gọi vận tốc là x”'], [-1, 'là THIẾU Ý!'], [.5, 'Bài lập phương trình']], lc: ['#FFFFFF', '#FFD45A', '#C7D2FE'],

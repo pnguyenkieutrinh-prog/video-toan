@@ -7,7 +7,7 @@
   window.VIDEO = {
     tag: 'Viết đủ điểm_Tập 1',
     title: '4 điểm cùng thuộc đường tròn',
-    meta: { theme: 'blue', ground: 775, target: [26, 42] },
+    meta: { theme: 'dem', ground: 860, target: [26, 42] },
     figs: { h: { pts: { A: [-.5, 4], B: [-2.5, 0], C: [2.5, 0], E: 'foot B AC', F: 'foot C AB', M: [0, 0] }, view: V,
       lab: { A: [0, -26], B: [-28, 18], C: [28, 18], E: [32, -12], F: [-32, -12], M: [0, 30] } } },
     scenes: [
