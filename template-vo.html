@@ -2127,7 +2127,7 @@ async function loadOwl() {
 /* chỗ đứng: mặc định góc trái; hook/outro đứng giữa; recap đứng bên phải (cú chỉ bút sang trái) */
 function owlSpot(i) {
   const s = VIDEO.scenes[i], ty = s.type, mid = ty === 'hook' || ty === 'outro' || ty === 'chapter', bot = s._bot || 560;
-  const h = clamp(GROUND - bot - 16, 120, theme() === 'dem' && GROUND > 820 ? (ty === 'geo' ? 182 : 262) : mid ? 262 : 232);
+  const h = clamp(GROUND - bot - 16, 120, theme() === 'dem' && GROUND > 820 ? Math.min((VIDEO.meta || {}).owl || 195, ty === 'geo' ? 168 : 262) : mid ? 262 : 232);
   return { h, x: mid ? CX : ty === 'recap' ? L + CW - h * .46 : L + h * .40 };
 }
 /* tư thế theo cảnh + cảm xúc */
