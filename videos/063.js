@@ -3,7 +3,7 @@
 window.VIDEO = {
   tag: 'Viết đủ điểm_Tập 5',
   title: 'GTNN: thiếu dấu bằng',
-  meta: { theme: 'dem', ground: 860, target: [26, 42] },
+  meta: { theme: 'dem', ground: 860, owl: 195, target: [26, 42] },
   scenes: [
     { type: 'solid', shape: 'none', center: true, fs: 50, step: 'BẪY',
       lines: [[-1, 'Chỉ viết P ≥ 4'], [-1, 'là CHƯA ĐỦ!'], [.5, 'Bài tìm giá trị nhỏ nhất']], lc: ['#FFFFFF', '#FFD45A', '#C7D2FE'],

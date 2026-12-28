@@ -6,7 +6,7 @@
   window.VIDEO = {
     tag: 'Viết đủ điểm_Tập 2',
     title: 'Hai tam giác đồng dạng',
-    meta: { theme: 'dem', ground: 860, target: [26, 42] },
+    meta: { theme: 'dem', ground: 860, owl: 195, target: [26, 42] },
     figs: { h: { pts: { A: [0, 2.4], B: [-1.8, 0], C: [3.2, 0], H: [0, 0] }, view: V, lab: { A: [0, -26], B: [-6, 28], C: [6, 28], H: [0, 30] } } },
     scenes: [
       { type: 'solid', shape: 'none', center: true, fs: 50, step: 'BẪY',

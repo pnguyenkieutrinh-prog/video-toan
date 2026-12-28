@@ -3,7 +3,7 @@
 window.VIDEO = {
   tag: 'Viết đủ điểm_Tập 4',
   title: 'Tìm m: đừng quên xét Δ\'',
-  meta: { theme: 'dem', ground: 860, target: [26, 42] },
+  meta: { theme: 'dem', ground: 860, owl: 195, target: [26, 42] },
   scenes: [
     { type: 'solid', shape: 'none', center: true, fs: 50, step: 'BẪY',
       lines: [[-1, 'Ra m = 1,5'], [-1, 'mà vẫn SAI!'], [.5, 'Bài tìm m dùng Viète']], lc: ['#FFFFFF', '#FFD45A', '#C7D2FE'],
